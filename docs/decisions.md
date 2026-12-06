@@ -52,3 +52,44 @@ Based on `docs/research/onboarding.md` (change `2026-12-06-apply-onboarding-rese
 - **GitHub through REST.** The cloud proxy blocks GraphQL (`gh pr`, `gh issue`), tag pushes and branch deletion; release tags are created by the releases API.
 - **Rollback is a Git restore commit** published as a new release. Supersedes the earlier idea of restoring the Worker version first, which the next push to `main` undoes.
 - **Tunnel keeps its shared access key**: Cloudflare Access asks for a payment card.
+
+## 2026-12-06 — Phase 1 pilot: first static profile on Astro
+
+Pilot: `merunga/flexible-yearbook`, branch `claude/astro-pilot`. The yearbook (14 projects, 258 photos, 334 MB) moved from its custom generator to Astro with visual and functional parity: Playwright screenshots of the home and three project pages at phone and desktop widths match the baseline, except for thumbnail compression noise. The branch builds on Workers Builds and publishes its preview (`claude-astro-pilot`).
+
+### Decision
+
+- **Framework: Astro 7, static output.** Pinned exact versions. No UI framework islands; plain `.astro` components, global CSS and small `<script>` modules.
+- **Content: content collection with a strict Zod schema** over the existing folder format (`<slug>/proyecto.md` + `portada/` + `fotos/`). The format non-technical people use did not change.
+- **Markdown: Astro's native processor (Sätteri)** with one mdast plugin for bare-URL embeds and external links. Smart punctuation is off so people's text is never rewritten.
+- **Images: `astro:assets` with sharp**, cached across builds in `node_modules/.astro`. Originals are served unchanged for the lightbox; thumbnails and cover `srcset` are generated.
+- **Styling: plain CSS**, kept from the yearbook. No Tailwind.
+- **Paths: root-absolute with a configurable `base`** (`BASE_PATH`). Relative output is not supported by Astro and a post-build rewrite was not worth it.
+- **Checks: `node:test` over `dist/`**: pages exist, every local `href`/`src`/`srcset` resolves, no unresolved values (`undefined`, `NaN`), no Google Drive URLs, thumbnails lighter than originals, embed plugin behavior. The schema validates content at build time. No external link checking (flaky, needs network). No `astro check` (would add TypeScript tooling for little gain in a JS project).
+- **Dev server: Astro's own.** Astro detects when an agent runs it, moves it to the background, and exposes `astro dev status|stop|logs` with a lock file per project. This replaced the yearbook's `serve.mjs` and `preview.mjs`.
+
+### Comparison with the custom generator
+
+| | Custom generator | Astro |
+|---|---|---|
+| Code (generator, pages, components, config) | 452 lines (`build.mjs`, `serve.mjs`, `preview.mjs`) | 286 lines |
+| Packages / `node_modules` | 34 / 32 MB | 264 / 265 MB |
+| Clean build | 17.5 s | 19 s |
+| Rebuild with image cache | 17.5 s (no cache) | 1.7 s |
+| `npm test` | 16 s | 1.7 s (cached) |
+| `dist/` | 356 MB, 551 files | 332 MB, 535 files |
+| Content validation | Ad hoc checks for missing files and Drive URLs | Strict schema (unknown keys, types) plus the same checks |
+| Dev server | Full rebuild on every save, no live reload | Incremental, live reload locally, built-in background lifecycle |
+
+Astro costs dependencies and install size; it buys a schema for content, fast cached image builds, a maintained dev server and a standard structure that Claude already knows well. For non-technical people the cost is invisible and the schema errors (with the project name) are a direct win.
+
+### Findings for later phases
+
+- **Profile contract draft** (Phase 2): `install` → `npm ci`; `dev` → `npm run dev -- --background` with `astro dev status|stop|logs`, port from `PORT`; `build` → `npm run build`, output `dist/`; `check` → `npm test`; `deploy` → Workers Builds with `wrangler.jsonc` (`assets.directory: ./dist`). The contract should expose the dev server lifecycle (start, status, stop, logs), not just a start command.
+- **Tunnel** (Phase 4): the Vite dev server must accept the relay's `Host` (`server.allowedHosts`). The relay has no WebSocket support, so pages load through the tunnel but there is no live reload; adding WebSocket relaying would enable it.
+- **Error language**: Astro's schema errors are in English ("Unrecognized key"). Skills must explain them to the person in their language.
+- **Claude Code preview** (`.claude/launch.json`) needs the dev server in the foreground: `npm run dev -- --ignore-lock`.
+- **Monorepo check deferred to Phase 2**, when the profile template is extracted.
+- **Profile standards vs project rules** (change `profile-standards`): the yearbook's `AGENTS.md` mixes Astro conventions with project rules (children's privacy, voseo, visual language). The profile's conventions move to a managed `.merun/profile.md` imported by the project's own instructions file.
+- **Session environment in the repository** (change `session-environment`): the branch preview was blocked until hosts were added by hand, and `workers.dev` does not cover subdomains. Each project declares its session needs in `.merun/environment.json`; previews need the wildcard `*.<subdomain>.workers.dev`, which only the person can add in Settings.
+- **Network secrets and WebSocket** (change `tunnel-plain-https`): verified in a cloud session that a network secret replaces the `Authorization` header the client sends (the relay accepted a placeholder and even a request with no header). On those connections the proxy drops `Upgrade: websocket`, so the WebSocket tunnel agent gets 426. Until Phase 4 moves the agent to plain HTTPS requests, the tunnel token stays in an environment variable. With the same proxy and no secret on the relay host, the WebSocket agent connects and serves previews (verified the same day), so the upgrade is dropped only on secret-injected connections.

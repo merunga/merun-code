@@ -22,6 +22,8 @@ Exit criteria: the yearbook builds and deploys from the new profile with feature
 
 - Plugin skeleton and marketplace manifest in this repository (`/merun:*`).
 - Profile mechanism and the first static profile extracted from the pilot.
+- Profile standards: each profile ships a standards document that setup writes to `.merun/profile.md` and the project's `CLAUDE.md` imports, kept separate from the project's own rules (change `profile-standards`).
+- Session environment: each project declares in `.merun/environment.json` the hosts, variables, secrets and setup script a cloud session needs; the doctor checks the session against it (change `session-environment`).
 - Person-facing skills: `start`, `preview`, `publish`, `undo`, `rollback`, `changelog`, `ask`, `help`.
 - Internal skills: `doctor`, `spec`, `check`, `release`, `tunnel`.
 - Inverted change flow with OpenSpec (pinned CLI), releases and changelog.
@@ -41,6 +43,7 @@ Exit criteria: a non-technical person creates and publishes a site from zero, on
 
 - One relay per person with parallel session previews and independent access credentials.
 - Replace the yearbook's single-tunnel relay.
+- Agent over plain HTTPS requests instead of WebSocket, so its token can be a network secret (change `tunnel-plain-https`).
 
 ## Phase 5 — Domains
 
