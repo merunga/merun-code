@@ -99,7 +99,7 @@ Findings researched on 2026-12-06 against the official docs of GitHub, Cloudflar
      - Not available in self-hosted environments, or with customer-managed encryption keys.
    - The public docs describe no tool that lets Claude prompt for a secret. A `request_credential` tool is referenced in this research session's own tooling, but it was not available here and is undocumented (Unverified).
 
-   Unverified: whether a network secret overrides an `Authorization` header the client already sends. Wrangler refuses to run without a `CLOUDFLARE_API_TOKEN`, so it would need a placeholder value. This has to be tested.
+   Verified in the Phase 1 pilot (2026-12-06): a network secret replaces the `Authorization` header the client sends, and is added even when the client sends none. On those connections the proxy drops `Upgrade: websocket`, so WebSocket clients fail (see `docs/decisions.md`). Wrangler refuses to run without a `CLOUDFLARE_API_TOKEN`, so it would need a placeholder value. This has to be tested.
 
    **Design implication:** a skill never asks for a secret value in chat. It tells the person where to click (environment selector › Edit › Network secrets › Add secret), with the host and header to enter, then checks by calling the API (for example `GET /user/tokens/verify`). Two secrets are planned:
    - The Cloudflare token for `api.cloudflare.com`.

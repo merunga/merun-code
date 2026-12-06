@@ -43,6 +43,7 @@ Exit criteria: a non-technical person creates and publishes a site from zero, on
 
 - One relay per person with parallel session previews and independent access credentials.
 - Replace the yearbook's single-tunnel relay.
+- Agent over plain HTTPS requests instead of WebSocket, so its token can be a network secret (change `tunnel-plain-https`).
 
 ## Phase 5 — Domains
 
