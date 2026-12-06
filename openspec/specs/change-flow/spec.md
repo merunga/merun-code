@@ -3,9 +3,7 @@
 ## Purpose
 
 Let a person change their site the way they would with a designer: ask, look, adjust, and only then commit to it. Specs are inferred from what was built instead of written up front, and the whole process stays invisible unless the person wants to see it.
-
 ## Requirements
-
 ### Requirement: Prototype first
 
 A change request SHALL be applied directly and shown in a preview as fast as possible. Specs, reviews and pull requests SHALL NOT be produced before the person is satisfied.
@@ -56,15 +54,6 @@ When the person says the result is what they want, Claude SHALL infer an OpenSpe
 - **WHEN** the person approves the prototype
 - **THEN** Claude writes the change under the project's `openspec/changes/`, runs `openspec validate` and the project checks, fixes what fails, and tells the person it is ready to publish
 
-### Requirement: Project specs in the person's language
-
-The specs, proposals and changelog of a project built with merun-code SHALL be written in the language the person uses with Claude.
-
-#### Scenario: Spanish-speaking person
-
-- **WHEN** the person works in Spanish
-- **THEN** the project's specs, proposals and changelog entries are written in Spanish
-
 ### Requirement: One change set per session
 
 Changes SHALL be scoped per session: each session works on its own branch, and everything settled in that session is published together.
@@ -82,3 +71,18 @@ When two sessions change the same project, publishing the second SHALL integrate
 
 - **WHEN** the person publishes from a session whose changes overlap with a change already published from another session
 - **THEN** Claude explains in plain language that both sessions touched the same thing, integrates them, asks about any contradiction, and shares a preview pointing to the places to review before publishing
+
+### Requirement: Project artifacts in the person's language
+
+Claude SHALL talk to the person in the language they use. Everything merun-code writes into the person's project SHALL be in that language: specs, proposals, changelog entries, commit messages, pull request titles and bodies, and release names and notes. Code identifiers and code comments SHALL follow the project's existing convention. merun-code's own plugin, skills and repository SHALL remain in English.
+
+#### Scenario: Spanish-speaking person
+
+- **WHEN** the person works in Spanish
+- **THEN** Claude answers in Spanish, and the project's specs, proposals, changelog entries, commits, pull requests and releases are written in Spanish
+
+#### Scenario: Skills written in English
+
+- **WHEN** a merun-code skill, written in English, runs for a Spanish-speaking person
+- **THEN** everything the person reads or finds in their accounts is in Spanish, and nothing from the skill's English wording leaks into the project
+

@@ -11,7 +11,9 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 - Plan for the `merun-code` npm package and its publication.
 - MIT license.
 - Onboarding research findings with sources and a summary of manual steps, auth approach and friction risks.
+- Phase 1 pilot: decision to build the first static profile on Astro, with the comparison against the yearbook's custom generator and a draft profile contract.
 
 ### Changed
 
+- Projects: conversation, commits, pull requests and releases are also written in the person's language, not only specs and changelog.
 - Specs updated from the onboarding research: greenfield through Deploy to Cloudflare, network secrets, plugin availability check, REST-only GitHub operations and rollback as a Git restore commit.
