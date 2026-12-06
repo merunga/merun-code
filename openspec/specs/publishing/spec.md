@@ -3,9 +3,7 @@
 ## Purpose
 
 Make publishing a single explicit decision of the person, and make every publication traceable and reversible through versioned releases.
-
 ## Requirements
-
 ### Requirement: Publishing is explicit
 
 Claude SHALL publish only when the person explicitly asks, and SHALL confirm before doing so, summarizing in plain language what will go live.
@@ -59,9 +57,10 @@ Each project SHALL keep a `CHANGELOG.md`, written in the person's language and g
 
 ### Requirement: Rollback to any release
 
-The person SHALL always be able to return production to an earlier release. A rollback SHALL also be recorded as a new release so that `main` and production stay aligned.
+The person SHALL always be able to return production to an earlier release. A rollback SHALL be a Git commit that restores the project to that release's state, published through the normal pipeline as a new release, so that `main` and production stay aligned and the next publication does not undo it. Restoring a Worker version directly SHALL NOT be the rollback mechanism, because the next push to `main` overrides it.
 
 #### Scenario: Production is broken
 
 - **WHEN** the person asks to go back to the previous version
-- **THEN** Claude restores production to that release immediately, opens a change that brings `main` back to the same state, and publishes it as a new release
+- **THEN** Claude confirms, creates a commit restoring that release's files, publishes it through the publish pipeline with priority, and records it as a new release
+

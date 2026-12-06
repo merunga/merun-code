@@ -41,3 +41,14 @@ Decisions taken during planning, with the reasoning and the alternatives discard
 
 - Seed for the concept: content in folders and Markdown, agent instructions for guardrails, skills as simple verbs (preview, preview web, deploy), cloud session bootstrap hook, permission allowlist.
 - Its custom static generator replaced a Lovable app; it is the baseline for the pilot, not a constraint.
+
+## 2026-12-06 — Onboarding research applied
+
+Based on `docs/research/onboarding.md` (change `2026-12-06-apply-onboarding-research`):
+
+- **Greenfield through Deploy to Cloudflare.** Cloud sessions cannot create repositories; the button copies the template into the person's GitHub, creates the Worker and connects Workers Builds. Local machines may use `gh repo create`.
+- **Secrets as network secrets** in cloud sessions, never plain environment variables.
+- **Plugin availability check** at session start, since cloud sessions ignore marketplaces declared in a repository; the person adds the marketplace once in their Claude account.
+- **GitHub through REST.** The cloud proxy blocks GraphQL (`gh pr`, `gh issue`), tag pushes and branch deletion; release tags are created by the releases API.
+- **Rollback is a Git restore commit** published as a new release. Supersedes the earlier idea of restoring the Worker version first, which the next push to `main` undoes.
+- **Tunnel keeps its shared access key**: Cloudflare Access asks for a payment card.
