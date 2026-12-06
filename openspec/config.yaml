@@ -1,0 +1,20 @@
+schema: spec-driven
+
+context: |
+  merun-code is a Claude Code plugin (namespace `merun`), stack profiles
+  (templates; static first) and a preview tunnel Worker that let non-technical people build and
+  publish websites by talking to Claude Code.
+
+  Read CLAUDE.md first. Key constraints:
+    - All artifacts in this repository are written in English.
+    - Skills are profile-agnostic; stack-specific steps belong to the profile contract.
+    - Never assume the project root is the repository root (monorepo-safe).
+    - Person-facing behavior hides git, PRs, branches and specs by default.
+    - The person owns their GitHub and Cloudflare accounts; merun-code never
+      operates infrastructure on shared accounts.
+
+rules:
+  proposal:
+    - State which person-facing behavior changes, in plain language, before the technical detail.
+  tasks:
+    - Include a task to update CHANGELOG.md under Unreleased when the change is user-visible.

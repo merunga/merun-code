@@ -1,0 +1,42 @@
+# merun-code
+
+Build and publish websites by talking to Claude Code — no technical background needed.
+
+> **Status: planning.** Nothing here is usable yet. This repository currently holds the specs and the plan.
+
+## The idea
+
+People describe what they want ("add a gallery to the home page"), see it right away in a live preview, and publish it when they are happy. Everything technical — branches, commits, pull requests, specs, reviews, releases — happens behind the scenes. Anyone who wants to look inside can: every step leaves a trace in the person's own GitHub and Cloudflare accounts.
+
+merun-code is a [Claude Code](https://code.claude.com) plugin plus project templates (stack profiles). It starts with static websites and is designed to support other stacks, including several static ones. It works in Claude Code cloud sessions (web and phone) and on a local machine.
+
+## How it works
+
+1. **Prototype.** Ask for a change. Claude applies it and shows a preview within seconds. Iterate or undo freely.
+2. **Settle.** When you say it looks right, Claude records what changed as a spec, in your language, and runs the checks.
+3. **Publish.** Say "publish". Claude asks for confirmation, then ships it as a versioned release with a changelog entry. Any earlier release can be restored.
+
+## What's in this repository
+
+| Path | Contents |
+|---|---|
+| `openspec/` | The specs of merun-code itself ([OpenSpec](https://github.com/Fission-AI/OpenSpec) format) |
+| `docs/roadmap.md` | Phases and what each one delivers |
+| `docs/decisions.md` | Decisions taken and alternatives discarded |
+| `docs/research/` | Open questions under investigation |
+
+Planned: `plugin/` (skills, hooks), `profiles/` (one template + contract per stack), `tunnel/` (preview relay Worker).
+
+## Principles
+
+- **Black box by default, glass box on request.**
+- **The person owns everything**: their GitHub account, their Cloudflare account, their domain.
+- **Publishing is always an explicit act** of the person.
+- **Lightweight spec-driven development**, inferred from what was built rather than written up front.
+- **Works anywhere a project lives**: a new repository, an existing one, or a folder inside a monorepo.
+
+## Origin
+
+merun-code grows out of [flexible-yearbook](https://github.com/merunga/flexible-yearbook), a static site that replaced a Lovable app and is maintained by non-technical people through Claude Code.
+
+Not affiliated with Anthropic.
