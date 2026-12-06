@@ -22,6 +22,7 @@ Exit criteria: the yearbook builds and deploys from the new profile with feature
 
 - Plugin skeleton and marketplace manifest in this repository (`/merun:*`).
 - Profile mechanism and the first static profile extracted from the pilot.
+- Profile standards: each profile ships a standards document that setup writes to `.merun/profile.md` and the project's `CLAUDE.md` imports, kept separate from the project's own rules (change `profile-standards`).
 - Person-facing skills: `start`, `preview`, `publish`, `undo`, `rollback`, `changelog`, `ask`, `help`.
 - Internal skills: `doctor`, `spec`, `check`, `release`, `tunnel`.
 - Inverted change flow with OpenSpec (pinned CLI), releases and changelog.

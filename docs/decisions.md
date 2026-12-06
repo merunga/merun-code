@@ -55,7 +55,7 @@ Based on `docs/research/onboarding.md` (change `2026-12-06-apply-onboarding-rese
 
 ## 2026-12-06 — Phase 1 pilot: first static profile on Astro
 
-Pilot: `merunga/flexible-yearbook`, branch `claude/astro-pilot`. The yearbook (14 projects, 258 photos, 334 MB) moved from its custom generator to Astro with visual and functional parity: Playwright screenshots of the home and three project pages at phone and desktop widths match the baseline, except for thumbnail compression noise.
+Pilot: `merunga/flexible-yearbook`, branch `claude/astro-pilot`. The yearbook (14 projects, 258 photos, 334 MB) moved from its custom generator to Astro with visual and functional parity: Playwright screenshots of the home and three project pages at phone and desktop widths match the baseline, except for thumbnail compression noise. The branch builds on Workers Builds and publishes its preview (`claude-astro-pilot`).
 
 ### Decision
 
@@ -90,3 +90,4 @@ Astro costs dependencies and install size; it buys a schema for content, fast ca
 - **Error language**: Astro's schema errors are in English ("Unrecognized key"). Skills must explain them to the person in their language.
 - **Claude Code preview** (`.claude/launch.json`) needs the dev server in the foreground: `npm run dev -- --ignore-lock`.
 - **Monorepo check deferred to Phase 2**, when the profile template is extracted.
+- **Profile standards vs project rules** (change `profile-standards`): the yearbook's `AGENTS.md` mixes Astro conventions with project rules (children's privacy, voseo, visual language). The profile's conventions move to a managed `.merun/profile.md` imported by the project's own instructions file.
