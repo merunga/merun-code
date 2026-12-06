@@ -91,3 +91,4 @@ Astro costs dependencies and install size; it buys a schema for content, fast ca
 - **Claude Code preview** (`.claude/launch.json`) needs the dev server in the foreground: `npm run dev -- --ignore-lock`.
 - **Monorepo check deferred to Phase 2**, when the profile template is extracted.
 - **Profile standards vs project rules** (change `profile-standards`): the yearbook's `AGENTS.md` mixes Astro conventions with project rules (children's privacy, voseo, visual language). The profile's conventions move to a managed `.merun/profile.md` imported by the project's own instructions file.
+- **Session environment in the repository** (change `session-environment`): the branch preview was blocked until hosts were added by hand, and `workers.dev` does not cover subdomains. Each project declares its session needs in `.merun/environment.json`; previews need the wildcard `*.<subdomain>.workers.dev`, which only the person can add in Settings.

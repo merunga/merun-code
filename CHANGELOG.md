@@ -13,6 +13,7 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 - Onboarding research findings with sources and a summary of manual steps, auth approach and friction risks.
 - Phase 1 pilot: decision to build the first static profile on Astro, with the comparison against the yearbook's custom generator and a draft profile contract.
 - Profile standards: projects get a managed `.merun/profile.md` with their stack's conventions, loaded in every session, separate from their own rules.
+- Session environment: projects declare what a cloud session needs, and Claude asks for approval or gives exact Settings steps when something is missing.
 
 ### Changed
 
