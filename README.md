@@ -38,7 +38,7 @@ merun-code is a [Claude Code](https://code.claude.com) plugin plus project templ
 | `openspec/` | The specs of merun-code itself ([OpenSpec](https://github.com/Fission-AI/OpenSpec) format) |
 | `docs/roadmap.md` | Phases and what each one delivers |
 | `docs/decisions.md` | Decisions taken and alternatives discarded |
-| `docs/research/` | Open questions under investigation |
+| `docs/research/` | Open questions under investigation (onboarding, heavy media and sessions) |
 
 Planned: `tunnel/` (preview relay Worker).
 
