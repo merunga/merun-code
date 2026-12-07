@@ -18,7 +18,7 @@ Migrate [flexible-yearbook](https://github.com/merunga/flexible-yearbook) on a s
 
 Exit criteria: the yearbook builds and deploys from the new profile with feature parity, and the comparison with the current generator is written down in `docs/decisions.md`.
 
-## Phase 2 — Plugin core (done, pending the first npm publication)
+## Phase 2 — Plugin core (done)
 
 - Plugin skeleton and marketplace manifest in this repository (`/merun:*`).
 - Profile mechanism and the first static profile extracted from the pilot.
