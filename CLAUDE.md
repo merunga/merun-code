@@ -14,7 +14,7 @@ merun-code lets non-technical people build and publish websites by talking to Cl
 
 ## Rules
 
-- **English** for everything in this repository: code, specs, docs, skills, commit messages. Projects built with merun-code keep *their* specs in the language of the person using them.
+- **English** for everything in this repository: code, specs, docs, skills, commit messages. Projects built with merun-code keep *their* specs in the language of the person using them. Exception: person-facing guides in `docs/guides/<lang>/`, one folder per language, English first.
 - **No "Claude" in product names.** The product is merun-code; it is not affiliated with Anthropic.
 - **Minimal dependencies.** Node is required; everything else is pinned per project (`devDependencies`, run with `npx`). No global installs besides Node, git and `gh`.
 - **Profile-agnostic skills.** Stack-specific steps (install, dev, build, check, deploy) live in the profile contract, never inside a skill.

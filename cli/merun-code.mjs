@@ -19,6 +19,10 @@ Commands:
                                          Create a project from a profile (default static-astro)
   adopt [--dir <dir>] --site <url> [--content <folder/>]... [--lang <code>] [--tunnel-url <url>]
                                          Bring an existing site under merun-code
+  finish [--dir <dir>] [--name <name>] [--lang <code>] [--workers-subdomain <sub>]
+                                         Complete a site created with the Deploy to Cloudflare button
+  rehome [--dir <dir>] --site <url> [--tunnel-url <url>]
+                                         Point a project that changed owner to the new accounts
   tunnel start|status|stop [--project <dir>] [--port <n>] [--url <relay>]
                                          Private preview link for the project's dev server
   install-plugin                         Install the merun plugin in Claude Code
@@ -32,6 +36,8 @@ const commands = {
   doctor: (args) => node("doctor.mjs", args),
   init: (args) => node("init.mjs", args),
   adopt: (args) => node("adopt.mjs", args),
+  finish: (args) => node("finish.mjs", args),
+  rehome: (args) => node("rehome.mjs", args),
   tunnel: (args) => node("tunnel.mjs", [...args, ...(args.includes("--data") ? [] : ["--data", dataDir])]),
   "install-plugin": () => {
     const claude = spawnSync("claude", ["plugin", "install", "merun", "--marketplace", "merunga/merun-code"], { stdio: "inherit" });

@@ -1,6 +1,6 @@
 {
   "name": "static-astro",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Static website built with Astro, content in Markdown, deployed as Cloudflare Workers static assets.",
   "output": "dist",
   "port": { "env": "PORT", "default": 4321 },
@@ -22,10 +22,13 @@
   "content": ["content/"],
   "adopt": { "requires": ["astro"], "devDependencies": ["@fission-ai/openspec@1.7.0"] },
   "renames": { "gitignore": ".gitignore" },
-  "placeholders": {
-    "wrangler.jsonc": { "\"name\": \"site\"": "\"name\": \"{{name}}\"" },
-    "astro.config.mjs": { "https://site.example.workers.dev": "{{site}}" },
-    "src/layouts/Layout.astro": { "<html lang=\"en\">": "<html lang=\"{{lang}}\">" },
-    "package.json": { "\"name\": \"site\"": "\"name\": \"{{name}}\"" }
-  }
+  "settings": {
+    "name": [
+      { "file": "wrangler.jsonc", "pattern": "\"name\": \"([^\"]*)\"" },
+      { "file": "package.json", "pattern": "\"name\": \"([^\"]*)\"" }
+    ],
+    "site": [{ "file": "astro.config.mjs", "pattern": "site: \"([^\"]*)\"" }],
+    "lang": [{ "file": "src/layouts/Layout.astro", "pattern": "<html lang=\"([^\"]*)\">" }]
+  },
+  "deployButton": "https://deploy.workers.cloudflare.com/?url=https://github.com/merunga/merun-code/tree/main/plugin/profiles/static-astro/template"
 }

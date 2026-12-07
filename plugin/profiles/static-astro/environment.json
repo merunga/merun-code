@@ -1,8 +1,6 @@
 {
   "allowedHosts": ["*.{{workersSubdomain}}.workers.dev"],
   "env": {},
-  "secrets": [
-    { "name": "Cloudflare API", "hosts": ["api.cloudflare.com"], "header": "Authorization: Bearer" }
-  ],
+  "secrets": [],
   "setup": ["npm ci"]
 }
