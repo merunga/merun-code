@@ -157,3 +157,10 @@ Every step ran in real Claude Code sessions with the plugin, from plain requests
 | Rollback | "Volvé el sitio a la versión anterior a la última publicación" | 1.2.1 restores 1.1.0's files, keeps the changelog and archived changes; tag in production removed |
 
 Findings fixed afterwards: one final summary came out in English (the session hook now says to always answer in the person's language), and a duplicated Cloudflare check entry stuck "in progress" delayed each publish by about 8 minutes (publish now groups Workers Builds runs by build ID). The rollback took about 10 minutes end to end, almost all of it waiting on checks and the build.
+
+## 2026-12-07 — npm package
+
+- **One package at the repository root**, `merun-code`, versioned together with the plugin (a test keeps `package.json` and `plugin.json` equal). It ships `cli/` and the whole `plugin/` and has no runtime dependencies; the tunnel agent installs its own into the data directory (`$XDG_DATA_HOME/merun-code`, or `MERUN_DATA_DIR`).
+- **CLI scope:** `doctor`, `init`, `adopt`, `tunnel` and `install-plugin` (wraps `claude plugin install merun --marketplace merunga/merun-code`). It targets people and sessions that already have Node; non-technical people use Claude Code and the plugin.
+- **Publishing:** trusted publishing from `.github/workflows/publish.yml` on pushes to `main` that change `package.json`, only when that version is not on npm; Node 24 for npm 11. The first version is published by hand with 2FA, as trusted publishing needs an existing package.
+- **Found by testing the packed tarball with `npx`:** the template copy filter excluded every path containing `node_modules`, which includes the installed package itself, so nothing was copied; and npm drops `.gitignore` files from packages. Both fixed and covered by tests.

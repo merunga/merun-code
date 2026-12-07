@@ -6,11 +6,13 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ### Fixed
 
+- Creating a project from the npm package copied nothing (the template filter matched the package's own `node_modules` path), and the template's `.gitignore` was dropped by npm; it now ships as `gitignore` and is renamed on copy.
 - Replies always use the person's language, including progress updates and final summaries.
 - Publishing no longer waits on a duplicated Cloudflare build entry that stays "in progress".
 
 ### Added
 
+- npm package `merun-code` with a CLI (`doctor`, `init`, `adopt`, `tunnel`, `install-plugin`) and a publish workflow with trusted publishing.
 - Release workflow in each project: GitHub Actions creates the tag and release for every changelog version, because cloud sessions cannot create releases. No token needed.
 - README notice that the repository is 100% AI-generated.
 - `start` (create a project, or adopt an existing site with initial specs and changelog), `doctor` (tools, project files and the session's network and credentials against `.merun/environment.json`, refreshing managed files) and `ask` (answers about the site from its specs, changelog and content).

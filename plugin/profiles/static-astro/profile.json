@@ -21,6 +21,7 @@
   "deploy": { "type": "workers-builds", "config": "wrangler.jsonc" },
   "content": ["content/"],
   "adopt": { "requires": ["astro"], "devDependencies": ["@fission-ai/openspec@1.7.0"] },
+  "renames": { "gitignore": ".gitignore" },
   "placeholders": {
     "wrangler.jsonc": { "\"name\": \"site\"": "\"name\": \"{{name}}\"" },
     "astro.config.mjs": { "https://site.example.workers.dev": "{{site}}" },

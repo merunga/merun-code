@@ -16,6 +16,16 @@ In Claude Code (2.1.275 or later):
 
 For cloud sessions (web and phone), add the plugin to your Claude account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
 
+With Node 22 or newer, the `merun-code` CLI can also prepare a machine or a project:
+
+```bash
+npx merun-code install-plugin          # install the plugin in Claude Code
+npx merun-code init --dir my-site --name my-site --lang es
+npx merun-code adopt --site https://my-site.example.workers.dev --content content/
+npx merun-code doctor --fix            # tools, project files, session access
+npx merun-code tunnel start            # private preview link (needs a relay)
+```
+
 ## The idea
 
 People describe what they want ("add a gallery to the home page"), see it right away in a live preview, and publish it when they are happy. Everything technical — branches, commits, pull requests, specs, reviews, releases — happens behind the scenes. Anyone who wants to look inside can: every step leaves a trace in the person's own GitHub and Cloudflare accounts.
@@ -32,6 +42,7 @@ merun-code is a [Claude Code](https://code.claude.com) plugin plus project templ
 
 | Path | Contents |
 |---|---|
+| `cli/` | The `merun-code` command published to npm (wraps the plugin's scripts) |
 | `plugin/` | The `merun` Claude Code plugin: skills (`/merun:*`), hooks, scripts and stack profiles |
 | `plugin/profiles/` | One folder per stack profile: `template/`, `profile.json` (contract), `standards.md`, `environment.json` |
 | `.claude-plugin/marketplace.json` | Marketplace manifest that points to `plugin/` |
@@ -52,6 +63,10 @@ npm run specs       # OpenSpec validation
 npm run validate    # plugin and marketplace validation (needs the claude CLI)
 claude --plugin-dir ./plugin   # try the plugin in a session
 ```
+
+## Releasing
+
+The npm package and the plugin share one version (`package.json` and `plugin/.claude-plugin/plugin.json`; a test keeps them equal). Bump both and merge to `main`: `.github/workflows/publish.yml` publishes to npm with trusted publishing (no stored token, provenance included) when that version is not on npm yet. The very first version is published by hand (`npm publish --access public` with 2FA), then the trusted publisher is configured on npmjs.com for this repository and workflow.
 
 ## Principles
 
