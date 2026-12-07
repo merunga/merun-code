@@ -45,19 +45,21 @@ export function list(root) {
   return { base: from, iterations };
 }
 
-export function restore(root, sha, message, options) {
+export function restore(root, sha, message, { keep = [], ...options } = {}) {
   if (tryGit(root, "status", "--porcelain", "--", ".")) throw new Error("Unsaved changes: save a checkpoint first");
   git(root, "restore", `--source=${sha}`, "--staged", "--worktree", "--", ".");
+  const kept = keep.filter((p) => tryGit(root, "cat-file", "-e", `HEAD:./${p}`) !== null);
+  if (kept.length) git(root, "restore", "--source=HEAD", "--staged", "--worktree", "--", ...kept);
   return save(root, message, options);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { project: { type: "string" }, message: { type: "string" }, to: { type: "string" }, "no-push": { type: "boolean" } } });
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { project: { type: "string" }, message: { type: "string" }, to: { type: "string" }, keep: { type: "string", multiple: true }, "no-push": { type: "boolean" } } });
   try {
     const { root } = describe(values.project);
-    const options = { pushRemote: !values["no-push"] };
+    const options = { pushRemote: !values["no-push"], keep: values.keep ?? [] };
     const result = { save: () => save(root, values.message, options), list: () => list(root), restore: () => restore(root, values.to, values.message, options) }[positionals[0]];
-    if (!result || (positionals[0] !== "list" && !values.message)) throw new Error("Usage: checkpoint.mjs save|list|restore --project <dir> [--message <text>] [--to <sha>] [--no-push]");
+    if (!result || (positionals[0] !== "list" && !values.message)) throw new Error("Usage: checkpoint.mjs save|list|restore --project <dir> [--message <text>] [--to <sha>] [--keep <path>]... [--no-push]");
     console.log(JSON.stringify(result(), null, 2));
   } catch (error) {
     console.error(error.stderr?.toString() || error.message);

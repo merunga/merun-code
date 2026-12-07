@@ -119,3 +119,11 @@ Astro costs dependencies and install size; it buys a schema for content, fast ca
 - **OpenSpec in the person's language:** the validator requires `SHALL`/`MUST` in every requirement and English structural headings, so project specs keep those words in English and write everything else in the person's language ("La portada SHALL mostrar…"). `openspec init --tools none` sets up a project; `config.yaml` context records the language.
 - **Tunnel agent:** copied with a lockfile into the plugin's data directory and installed once per version. Diagnoses map log lines to causes (`websocket-blocked` for 426, `token-rejected`, `relay-unreachable`). A detached agent depends on the session's proxy, so it stops working once the session that started it ends; the next preview starts it again.
 - **Verified end to end** with `claude --plugin-dir` in a scaffolded project: a change request in Spanish produced a checkpoint, a pushed session branch and a working private link; "go back" restored the original; "así queda perfecto" produced a valid OpenSpec change in Spanish.
+
+## 2026-12-07 — Publishing
+
+- **Versions per project from Git tags:** tags are `v<semver>` for a project at the repository root and `<folder>@v<semver>` in a monorepo subfolder, so several projects in one repository version independently. The last version is read with `git ls-remote --tags`; the first publication is 1.0.0. Tags are created by the GitHub releases API, never pushed.
+- **Bump rule** (`release.mjs`): minor when a pending change adds requirements, patch otherwise, major only with `--major` after the person agrees.
+- **Release prepare happens on the session branch before the merge** (archive the OpenSpec changes, changelog entry, commit), so `main` receives the archived specs and the changelog together with the change. The GitHub release is created after production is verified, pointing at the merge commit.
+- **The production URL is stored in `.merun/project.json`** (`productionUrl`), written by `init` from the site URL, so skills do not parse stack-specific config.
+- **Rollback restores an earlier tag's files on a fresh branch from the default branch, keeping `CHANGELOG.md` and `openspec/changes/archive/`**, then goes through the normal publish pipeline as a patch release. History and the record of changes are never lost.

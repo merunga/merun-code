@@ -32,7 +32,8 @@ export function ensureImport(projectDir) {
 export function writeMerunFiles(projectDir, profile, vars) {
   const merun = path.join(projectDir, ".merun");
   fs.mkdirSync(merun, { recursive: true });
-  fs.writeFileSync(path.join(merun, "project.json"), JSON.stringify({ profile: profile.name, profileVersion: profile.version }, null, 2) + "\n");
+  const config = { profile: profile.name, profileVersion: profile.version, ...(vars.site && { productionUrl: vars.site.replace(/\/?$/, "/") }) };
+  fs.writeFileSync(path.join(merun, "project.json"), JSON.stringify(config, null, 2) + "\n");
   fs.writeFileSync(path.join(merun, "profile.md"), standardsFor(profile));
   fs.writeFileSync(path.join(merun, "environment.json"), environmentFor(profile, vars));
   ensureImport(projectDir);

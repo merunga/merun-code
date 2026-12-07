@@ -90,3 +90,38 @@ test("tunnel start explains what is missing", async () => {
   assert.equal((await start({ data, port: 4321, url: "https://relay.example" })).status, "missing-token");
   if (saved) process.env.TUNNEL_AGENT_TOKEN = saved;
 });
+
+test("release plan: first release, then minor for added requirements and patch otherwise, per project tag prefix", async () => {
+  const { plan } = await import("../plugin/scripts/release.mjs");
+  const { repo, root } = monorepo();
+  const info = describe(root);
+  assert.equal(info.tagPrefix, "apps/site@v");
+  const change = (name, body) => {
+    const dir = path.join(root, "openspec/changes", name, "specs/portada");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "spec.md"), body);
+  };
+  assert.deepEqual(plan(root, info.tagPrefix), { changes: [], previous: null, bump: "first", version: "1.0.0", tag: "apps/site@v1.0.0" });
+  git(repo, "tag", "apps/site@v1.2.3");
+  git(repo, "tag", "v9.0.0");
+  git(repo, "push", "-q", "origin", "--tags");
+  change("texto", "## MODIFIED Requirements\n");
+  assert.equal(plan(root, info.tagPrefix).version, "1.2.4");
+  change("galeria", "## ADDED Requirements\n");
+  assert.equal(plan(root, info.tagPrefix).version, "1.3.0");
+  assert.equal(plan(root, info.tagPrefix, { major: true }).version, "2.0.0");
+});
+
+test("restore can keep files such as the changelog", () => {
+  const { root } = monorepo();
+  const log = path.join(root, "CHANGELOG.md");
+  fs.writeFileSync(log, "v1\n");
+  fs.writeFileSync(path.join(root, "content/pages/index.md"), "---\ntitle: Uno\n---\n");
+  const one = save(root, "uno", { pushRemote: false });
+  fs.writeFileSync(log, "v1\nv2\n");
+  fs.writeFileSync(path.join(root, "content/pages/index.md"), "---\ntitle: Dos\n---\n");
+  save(root, "dos", { pushRemote: false });
+  restore(root, one.sha, "volver", { pushRemote: false, keep: ["CHANGELOG.md", "openspec/changes/archive"] });
+  assert.match(fs.readFileSync(path.join(root, "content/pages/index.md"), "utf8"), /Uno/);
+  assert.equal(fs.readFileSync(log, "utf8"), "v1\nv2\n");
+});
