@@ -1,0 +1,29 @@
+{
+  "name": "static-astro",
+  "version": "0.1.0",
+  "description": "Static website built with Astro, content in Markdown, deployed as Cloudflare Workers static assets.",
+  "output": "dist",
+  "port": { "env": "PORT", "default": 4321 },
+  "basePath": { "env": "BASE_PATH", "default": "/" },
+  "commands": {
+    "install": "npm ci",
+    "dev": {
+      "start": "npm run dev -- --background",
+      "status": "npx astro dev status",
+      "stop": "npx astro dev stop",
+      "logs": "npx astro dev logs",
+      "foreground": "npm run dev -- --ignore-lock"
+    },
+    "build": "npm run build",
+    "check": "npm test",
+    "specs": "npx openspec validate --all --strict"
+  },
+  "deploy": { "type": "workers-builds", "config": "wrangler.jsonc" },
+  "content": ["content/"],
+  "placeholders": {
+    "wrangler.jsonc": { "\"name\": \"site\"": "\"name\": \"{{name}}\"" },
+    "astro.config.mjs": { "https://site.example.workers.dev": "{{site}}" },
+    "src/layouts/Layout.astro": { "<html lang=\"en\">": "<html lang=\"{{lang}}\">" },
+    "package.json": { "\"name\": \"site\"": "\"name\": \"{{name}}\"" }
+  }
+}

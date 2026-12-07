@@ -1,0 +1,29 @@
+---
+import "../styles/global.css";
+import { getPages, pageUrl } from "../lib/pages.js";
+
+const { title, description = "", siteTitle } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const nav = (await getPages()).filter((p) => p.data.nav);
+const home = nav.find((p) => p.id === "index");
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)}>
+<link rel="icon" href={`${base}favicon.ico`}>
+</head>
+<body>
+<header class="header container">
+  <a href={base} class="logo">{siteTitle ?? home?.data.title}</a>
+  {nav.length > 1 && <nav><ul>{nav.filter((p) => p.id !== "index").map((p) => <li><a href={pageUrl(p)}>{p.data.title}</a></li>)}</ul></nav>}
+</header>
+<main class="container"><slot /></main>
+</body>
+</html>

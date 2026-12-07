@@ -1,0 +1,16 @@
+---
+import { render } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import { getPages } from "../lib/pages.js";
+
+export async function getStaticPaths() {
+  return (await getPages()).filter((p) => p.id !== "index").map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const home = (await getPages()).find((p) => p.id === "index");
+---
+<Layout title={`${page.data.title} · ${home?.data.title ?? ""}`} description={page.data.description}>
+  <article class="prose"><h1>{page.data.title}</h1><Content /></article>
+</Layout>

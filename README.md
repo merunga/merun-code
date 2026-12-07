@@ -30,20 +30,22 @@ merun-code is a [Claude Code](https://code.claude.com) plugin plus project templ
 
 | Path | Contents |
 |---|---|
-| `plugin/` | The `merun` Claude Code plugin: skills (`/merun:*`) and hooks |
+| `plugin/` | The `merun` Claude Code plugin: skills (`/merun:*`), hooks, scripts and stack profiles |
+| `plugin/profiles/` | One folder per stack profile: `template/`, `profile.json` (contract), `standards.md`, `environment.json` |
 | `.claude-plugin/marketplace.json` | Marketplace manifest that points to `plugin/` |
 | `openspec/` | The specs of merun-code itself ([OpenSpec](https://github.com/Fission-AI/OpenSpec) format) |
 | `docs/roadmap.md` | Phases and what each one delivers |
 | `docs/decisions.md` | Decisions taken and alternatives discarded |
 | `docs/research/` | Open questions under investigation |
 
-Planned: `profiles/` (one template + contract per stack), `tunnel/` (preview relay Worker).
+Planned: `tunnel/` (preview relay Worker).
 
 ## Development
 
 ```bash
 npm ci
 npm test            # unit tests (node:test)
+npm run test:profiles  # scaffold each profile, install, build and check (slow)
 npm run specs       # OpenSpec validation
 npm run validate    # plugin and marketplace validation (needs the claude CLI)
 claude --plugin-dir ./plugin   # try the plugin in a session
