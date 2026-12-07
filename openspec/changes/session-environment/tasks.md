@@ -6,7 +6,7 @@
 
 ## 2. Phase 2 implementation
 
-- [ ] 2.1 Define the `.merun/environment.json` format and declare the first static profile's needs
+- [x] 2.1 Define the `.merun/environment.json` format and declare the first static profile's needs
 - [ ] 2.2 Setup and adopt write the declaration
 - [ ] 2.3 Doctor compares it with the session and proposes or explains the changes
 

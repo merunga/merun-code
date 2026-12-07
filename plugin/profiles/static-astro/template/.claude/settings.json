@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/merun-check.mjs\"", "timeout": 10 }]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": ["Bash(npm test)", "Bash(npm run build)", "Bash(npx astro dev:*)", "Bash(npx openspec validate:*)"]
+  }
+}

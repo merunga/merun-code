@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.mjs",
     "validate": "claude plugin validate --strict ./plugin && claude plugin validate .",
-    "specs": "openspec validate --all --strict"
+    "specs": "openspec validate --all --strict",
+    "test:profiles": "node --test --test-timeout=600000 test/e2e/*.e2e.mjs"
   },
   "devDependencies": {
     "@fission-ai/openspec": "1.7.0"

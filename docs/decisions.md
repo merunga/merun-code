@@ -101,3 +101,12 @@ Astro costs dependencies and install size; it buys a schema for content, fast ca
 - **Cloud sessions:** the hook exports `NODE_EXTRA_CA_CERTS` to the proxy's CA bundle when it exists, as the yearbook's own hook did.
 - **Tunnel agent ships in the plugin**, with its dependencies installed in the plugin's data directory, so projects do not vendor it and npm is not required first.
 - **The yearbook's PR #24 (Astro) is merged before adopting it.** Adoption and the rollback drill touch production and need the person's confirmation at each step.
+
+## 2026-12-07 — First profile: static-astro
+
+- **Profiles live inside the plugin** (`plugin/profiles/<name>/`): an installed plugin cannot read files outside its own folder. Each profile has `template/`, `profile.json` (contract and placeholders), `standards.md` (copied to `.merun/profile.md` with a managed-file stamp) and `environment.json` (session needs).
+- **Contract shape:** `commands.install`, `commands.dev.{start,status,stop,logs,foreground}`, `commands.build`, `commands.check`, `commands.specs`, plus `output`, `port`, `basePath`, `deploy` and `content`. Every command runs from the project root.
+- **Template content model:** Markdown pages in `content/pages/` (`index.md` is the home page), validated by a strict schema. Content stays outside `src/` so people and skills know where text and images live.
+- **`plugin/scripts/init.mjs`** creates a project from a profile in an empty folder: copies the template, fills placeholders (name, site URL, language, Workers subdomain) and writes `.merun/project.json`, `.merun/profile.md`, `.merun/environment.json` and the `@.merun/profile.md` import in `CLAUDE.md`. If `CLAUDE.md` exists, the import is appended without touching the rules (following a symlink to `AGENTS.md`).
+- **Plugin check in projects:** the template's `.claude/settings.json` has a session start hook that tells Claude what to say if no `merun:` skills are available. Claude sees its own skill list, so no detection logic is needed. Project settings in a monorepo subfolder only load when the session starts in that folder; the plugin's own hook covers the rest.
+- **Tests:** `npm test` covers `init`; `npm run test:profiles` scaffolds each profile at a repository root and in a monorepo subfolder under a base path, then installs, builds and runs the profile's checks. Both run in CI.

@@ -15,6 +15,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      - run: npm run test:profiles
       - run: npm run specs
       - run: npx -y @anthropic-ai/claude-code@2.1.337 plugin validate --strict ./plugin
       - run: npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .
