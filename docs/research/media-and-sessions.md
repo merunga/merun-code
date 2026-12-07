@@ -28,4 +28,14 @@ The yearbook's source material lived in Google Drive: about 1.5 GB of high-resol
 
 ## Spec workflow
 
-8. **Subagents and model choice in the OpenSpec flow.** The `spec`, `check` and `publish` steps could use subagents and switch models per step, as the original Next workflow from the lab does (to be clarified with the maintainer). For example: a cheaper model for mechanical checks, a stronger one for inferring specs, and a separate reviewer.
+8. **Subagents and model roles in the change flow.** Reference: [Laboratoria/laboratoria.next](https://github.com/Laboratoria/laboratoria.next), `docs/model-routing-and-delegation.md`.
+   - **Two roles.** `strong` handles requirements, design, open decisions, OpenSpec artifacts and critical review. `executor` handles bounded implementation, mechanical changes and tests against a decision already made.
+   - **The lead dispatches executors.** The lead session runs on the strong role and dispatches executor phases to a subagent (`model: sonnet`) with a fixed brief: objective, allowed files, forbidden actions, verification and stop conditions.
+   - **Executors are fenced.** They cannot commit, push, call `gh` or use connectors. Hooks restrict their writes to the brief's files. The lead inspects the diff, runs the checks and commits.
+   - **Review is a separate pass** (for example an adversarial review), never self-review.
+   - **User-owned model choice.** The executor's model can be overridden per run, and the actual model used is recorded.
+   - **Questions for merun-code:**
+     - which steps map to which role: `spec` and `publish` triage on strong; building a requested change, applying fixes and mechanical checks on executor
+     - whether a review pass before publishing is worth its cost for non-technical people
+     - how to keep it invisible to the person
+     - how the executor guard hooks behave in untrusted or cloud workspaces
