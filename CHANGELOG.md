@@ -6,6 +6,7 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ### Added
 
+- README notice that the repository is 100% AI-generated.
 - `start` (create a project, or adopt an existing site with initial specs and changelog), `doctor` (tools, project files and the session's network and credentials against `.merun/environment.json`, refreshing managed files) and `ask` (answers about the site from its specs, changelog and content).
 - Publishing skills: `publish` (confirm, integrate other sessions, checks, merge, verify production), `release` (version from the spec changes, changelog entry, GitHub release), `changelog` and `rollback` (an earlier version comes back as a new release).
 - Change loop skills: `preview` (private link through the tunnel, with a published-preview fallback), `undo` (go back to any iteration before publishing), `check`, `spec` (records the settled change as an OpenSpec change in the person's language) and `tunnel`.

@@ -2,6 +2,8 @@
 
 Build and publish websites by talking to Claude Code — no technical background needed.
 
+> **100% AI-generated.** All the code, specs and documentation in this repository were written by an AI coding agent (Claude Code, by Anthropic), directed by a human.
+
 > **Status: early development.** The plugin skeleton is in place; most skills are still to come (see `docs/roadmap.md`).
 
 ## Install
@@ -63,4 +65,4 @@ claude --plugin-dir ./plugin   # try the plugin in a session
 
 merun-code grows out of [flexible-yearbook](https://github.com/merunga/flexible-yearbook), a static site that replaced a Lovable app and is maintained by non-technical people through Claude Code.
 
-Not affiliated with Anthropic.
+Not affiliated with Anthropic. Built with Claude Code: every file here is AI-generated.
