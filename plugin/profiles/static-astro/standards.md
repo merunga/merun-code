@@ -10,7 +10,7 @@ Conventions for every project on this profile. All commands run from the project
 
 ## Structure
 
-- `content/` holds everything the person edits: Markdown with frontmatter, images next to the text that uses them. Its format is validated by the schemas in `src/content.config.js`; when the format changes, update the schema and any guide for people who edit content.
+- Content the person edits lives in the folders listed under `content` in `.merun/project.json` (`content/` in new projects): Markdown with frontmatter, images next to the text that uses them. Its format is validated by the schemas in `src/content.config.js`; when the format changes, update the schema and any guide for people who edit content.
 - `src/pages/` routes, `src/layouts/` and `src/components/` markup, `src/styles/global.css` styles with design tokens on `:root`, `src/lib/` helpers, `src/scripts/` browser scripts.
 - `public/` is copied as is. `test/` holds `node:test` checks over `dist/`.
 
@@ -20,7 +20,7 @@ Conventions for every project on this profile. All commands run from the project
 - Astro escapes template text. Use `set:html` only with HTML the site generated and escaped itself.
 - Smart punctuation stays off: never rewrite the person's text.
 - Bare URLs on their own line become embeds (YouTube, Vimeo, Spotify, Scratch) through `src/lib/markdown.js`; external links open in a new tab.
-- Photos: keep originals in `content/`; Astro generates thumbnails and caches them in `node_modules/.astro`.
+- Photos: keep originals in the content folders; Astro generates thumbnails and caches them in `node_modules/.astro`.
 - UI text and `lang` follow the person's language.
 
 ## Commands (profile contract)

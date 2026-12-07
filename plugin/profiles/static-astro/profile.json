@@ -1,6 +1,6 @@
 {
   "name": "static-astro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Static website built with Astro, content in Markdown, deployed as Cloudflare Workers static assets.",
   "output": "dist",
   "port": { "env": "PORT", "default": 4321 },
@@ -20,6 +20,7 @@
   },
   "deploy": { "type": "workers-builds", "config": "wrangler.jsonc" },
   "content": ["content/"],
+  "adopt": { "requires": ["astro"], "devDependencies": ["@fission-ai/openspec@1.7.0"] },
   "placeholders": {
     "wrangler.jsonc": { "\"name\": \"site\"": "\"name\": \"{{name}}\"" },
     "astro.config.mjs": { "https://site.example.workers.dev": "{{site}}" },
