@@ -16,6 +16,8 @@ test("init copies the template and fills placeholders", () => {
   assert.match(read(dir, "src/layouts/Layout.astro"), /<html lang="es">/);
   assert.ok(fs.existsSync(path.join(dir, ".claude/settings.json")));
   assert.ok(!fs.existsSync(path.join(dir, "node_modules")));
+  assert.match(read(dir, ".gitignore"), /node_modules/);
+  assert.ok(!fs.existsSync(path.join(dir, "gitignore")));
 });
 
 test("init writes the managed merun files and the import", () => {

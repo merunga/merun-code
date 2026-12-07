@@ -1,7 +1,33 @@
 {
   "name": "merun-code",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Build and publish websites by talking to Claude Code: plugin, stack profiles and a small CLI to bootstrap them.",
+  "keywords": [
+    "website",
+    "static-site",
+    "claude-code-plugin",
+    "openspec",
+    "cloudflare-workers",
+    "astro"
+  ],
+  "homepage": "https://github.com/merunga/merun-code",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merunga/merun-code.git"
+  },
+  "bugs": "https://github.com/merunga/merun-code/issues",
+  "license": "MIT",
   "type": "module",
+  "bin": {
+    "merun-code": "cli/merun-code.mjs"
+  },
+  "files": [
+    "cli/",
+    "plugin/",
+    "!plugin/**/node_modules/",
+    "!plugin/**/dist/",
+    "!plugin/**/.astro/"
+  ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "validate": "claude plugin validate --strict ./plugin && claude plugin validate .",

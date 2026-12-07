@@ -22,10 +22,10 @@ export function describe(start) {
   const config = JSON.parse(fs.readFileSync(path.join(root, ".merun", "project.json"), "utf8"));
   const profile = loadProfile(config.profile);
   let repoRoot = root;
-  try { repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8" }).trim(); } catch {}
+  try { repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
   let github = null;
   try {
-    const origin = execFileSync("git", ["remote", "get-url", "origin"], { cwd: root, encoding: "utf8" }).trim();
+    const origin = execFileSync("git", ["remote", "get-url", "origin"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
     const m = origin.match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?$/) ?? origin.match(/\/git\/([^/]+)\/([^/]+?)(?:\.git)?$/);
     if (m) github = { owner: m[1], repo: m[2] };
   } catch {}

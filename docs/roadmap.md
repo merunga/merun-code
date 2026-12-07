@@ -2,13 +2,13 @@
 
 Each phase ends with something a person can try. Phases are ordered by dependency; dates are not committed.
 
-## Phase 0 — Plan (current)
+## Phase 0 — Plan (done)
 
 - Specs of merun-code itself in `openspec/specs/`.
 - Decision log (`docs/decisions.md`) and onboarding research questions (`docs/research/onboarding.md`).
 - Publish this repository on GitHub (`merunga/merun-code`) once the plan is reviewed.
 
-## Phase 1 — Pilot: yearbook on the first static profile
+## Phase 1 — Pilot: yearbook on the first static profile (done)
 
 Migrate [flexible-yearbook](https://github.com/merunga/flexible-yearbook) on a separate branch to validate the first static profile. The pilot decides:
 
@@ -18,7 +18,7 @@ Migrate [flexible-yearbook](https://github.com/merunga/flexible-yearbook) on a s
 
 Exit criteria: the yearbook builds and deploys from the new profile with feature parity, and the comparison with the current generator is written down in `docs/decisions.md`.
 
-## Phase 2 — Plugin core
+## Phase 2 — Plugin core (done, pending the first npm publication)
 
 - Plugin skeleton and marketplace manifest in this repository (`/merun:*`).
 - Profile mechanism and the first static profile extracted from the pilot.

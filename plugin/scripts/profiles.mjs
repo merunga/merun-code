@@ -126,7 +126,11 @@ export function init({ profile: name, dir, name: siteName, site, lang = "en", wo
   if (fs.existsSync(dir) && fs.readdirSync(dir).length) throw new Error(`${dir} is not empty`);
   const profile = loadProfile(name);
   const vars = { name: siteName, lang, site: site ?? `https://${siteName}.${workersSubdomain ?? "example"}.workers.dev`, workersSubdomain: workersSubdomain ?? "example" };
-  fs.cpSync(path.join(profile.dir, "template"), dir, { recursive: true, filter: (src) => !/[\\/](node_modules|dist|\.astro)([\\/]|$)/.test(src) });
+  const template = path.join(profile.dir, "template");
+  fs.cpSync(template, dir, { recursive: true, filter: (src) => !/(^|[\\/])(node_modules|dist|\.astro)([\\/]|$)/.test(path.relative(template, src)) });
+  for (const [from, to] of Object.entries(profile.renames ?? {})) {
+    if (fs.existsSync(path.join(dir, from))) fs.renameSync(path.join(dir, from), path.join(dir, to));
+  }
   for (const [file, replacements] of Object.entries(profile.placeholders ?? {})) {
     const target = path.join(dir, file);
     let text = fs.readFileSync(target, "utf8");
