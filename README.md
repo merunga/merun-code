@@ -2,7 +2,17 @@
 
 Build and publish websites by talking to Claude Code — no technical background needed.
 
-> **Status: planning.** Nothing here is usable yet. This repository currently holds the specs and the plan.
+> **Status: early development.** The plugin skeleton is in place; most skills are still to come (see `docs/roadmap.md`).
+
+## Install
+
+In Claude Code (2.1.275 or later):
+
+```
+/plugin install merun --marketplace merunga/merun-code
+```
+
+For cloud sessions (web and phone), add the plugin to your Claude account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
 
 ## The idea
 
@@ -20,12 +30,24 @@ merun-code is a [Claude Code](https://code.claude.com) plugin plus project templ
 
 | Path | Contents |
 |---|---|
+| `plugin/` | The `merun` Claude Code plugin: skills (`/merun:*`) and hooks |
+| `.claude-plugin/marketplace.json` | Marketplace manifest that points to `plugin/` |
 | `openspec/` | The specs of merun-code itself ([OpenSpec](https://github.com/Fission-AI/OpenSpec) format) |
 | `docs/roadmap.md` | Phases and what each one delivers |
 | `docs/decisions.md` | Decisions taken and alternatives discarded |
 | `docs/research/` | Open questions under investigation |
 
-Planned: `plugin/` (skills, hooks), `profiles/` (one template + contract per stack), `tunnel/` (preview relay Worker).
+Planned: `profiles/` (one template + contract per stack), `tunnel/` (preview relay Worker).
+
+## Development
+
+```bash
+npm ci
+npm test            # unit tests (node:test)
+npm run specs       # OpenSpec validation
+npm run validate    # plugin and marketplace validation (needs the claude CLI)
+claude --plugin-dir ./plugin   # try the plugin in a session
+```
 
 ## Principles
 

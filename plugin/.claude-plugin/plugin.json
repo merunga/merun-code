@@ -1,0 +1,10 @@
+{
+  "name": "merun",
+  "version": "0.1.0",
+  "description": "Prototype, preview and publish websites through conversation, with specs, releases and changelog handled behind the scenes.",
+  "author": { "name": "merunga" },
+  "homepage": "https://github.com/merunga/merun-code",
+  "repository": "https://github.com/merunga/merun-code",
+  "license": "MIT",
+  "keywords": ["website", "static-site", "no-code", "openspec", "cloudflare"]
+}

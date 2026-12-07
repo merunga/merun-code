@@ -1,0 +1,12 @@
+{
+  "name": "merun",
+  "owner": { "name": "merunga" },
+  "description": "Build and publish websites by talking to Claude Code.",
+  "plugins": [
+    {
+      "name": "merun",
+      "source": "./plugin",
+      "description": "Prototype, preview and publish websites through conversation, with specs, releases and changelog handled behind the scenes."
+    }
+  ]
+}

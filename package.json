@@ -1,0 +1,16 @@
+{
+  "name": "merun-code",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate": "claude plugin validate --strict ./plugin && claude plugin validate .",
+    "specs": "openspec validate --all --strict"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "1.7.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
