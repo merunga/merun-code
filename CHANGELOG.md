@@ -4,6 +4,14 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-12-07
+
+### Changed
+
+- First version published to npm by the release workflow with trusted publishing (no functional changes).
+
+## [0.1.0] — 2026-12-07
+
 ### Fixed
 
 - Creating a project from the npm package copied nothing (the template filter matched the package's own `node_modules` path), and the template's `.gitignore` was dropped by npm; it now ships as `gitignore` and is renamed on copy.
