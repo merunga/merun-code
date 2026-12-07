@@ -6,6 +6,7 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ### Added
 
+- `merun` plugin skeleton with its marketplace manifest, the `help` skill and a session start hook that detects merun-code projects, including in monorepo subfolders.
 - Initial plan: README, agent instructions, roadmap, decision log and onboarding research questions.
 - Initial OpenSpec specs: architecture, project setup, change flow, publishing, preview tunnel and skills catalog.
 - Plan for the `merun-code` npm package and its publication.

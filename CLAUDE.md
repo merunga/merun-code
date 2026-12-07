@@ -24,4 +24,4 @@ merun-code lets non-technical people build and publish websites by talking to Cl
 
 ## Status
 
-Planning phase. See `docs/roadmap.md`.
+Phase 2 (plugin core). See `docs/roadmap.md`. Test with `npm test`, `npm run specs` and `npm run validate`.
