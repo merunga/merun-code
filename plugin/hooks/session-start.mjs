@@ -32,7 +32,7 @@ export function context(root) {
   return [
     "merun-code projects in this repository:",
     ...lines,
-    "Work through the merun skills (/merun:help lists them). Keep git, branches, pull requests and specs out of the conversation unless the person asks.",
+    "Work through the merun skills (/merun:help lists them). Always answer in the language the person writes in, including progress updates and final summaries, even though the skills are written in English. Keep git, branches, pull requests and specs out of the conversation unless the person asks.",
   ].join("\n");
 }
 

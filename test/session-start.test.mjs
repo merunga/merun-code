@@ -23,6 +23,7 @@ test("no project, no context", () => {
 test("project at the repository root", () => {
   const root = repo({ ".merun/project.json": project });
   assert.match(context(root), /- `\.` \(profile static-astro@0\.1\.0\)/);
+  assert.match(context(root), /language the person writes in/);
 });
 
 test("projects in monorepo subfolders, skipping dependencies", () => {
