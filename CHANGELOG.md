@@ -6,6 +6,7 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ### Added
 
+- Release workflow in each project: GitHub Actions creates the tag and release for every changelog version, because cloud sessions cannot create releases. No token needed.
 - README notice that the repository is 100% AI-generated.
 - `start` (create a project, or adopt an existing site with initial specs and changelog), `doctor` (tools, project files and the session's network and credentials against `.merun/environment.json`, refreshing managed files) and `ask` (answers about the site from its specs, changelog and content).
 - Publishing skills: `publish` (confirm, integrate other sessions, checks, merge, verify production), `release` (version from the spec changes, changelog entry, GitHub release), `changelog` and `rollback` (an earlier version comes back as a new release).

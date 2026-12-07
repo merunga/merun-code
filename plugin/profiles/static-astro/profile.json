@@ -1,6 +1,6 @@
 {
   "name": "static-astro",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Static website built with Astro, content in Markdown, deployed as Cloudflare Workers static assets.",
   "output": "dist",
   "port": { "env": "PORT", "default": 4321 },
