@@ -39,6 +39,12 @@ export function checkProject(root, { fix = false } = {}) {
   findings.push({ id: "environment-declaration", ok: fs.existsSync(path.join(root, ".merun", "environment.json")) });
   findings.push({ id: "production-url", ok: !!config.productionUrl });
   findings.push({ id: "github", ok: !!info.github });
+  const current = info.github && `${info.github.owner}/${info.github.repo}`;
+  if (current) {
+    const sub = config.productionUrl?.match(/\.([^.]+)\.workers\.dev/)?.[1];
+    if (config.repository) findings.push({ id: "repository", ok: config.repository === current, recorded: config.repository, current });
+    else findings.push({ id: "repository", ok: null, current, detail: sub && sub !== info.github.owner ? `production URL is on the "${sub}" account; ask whether it belongs to this person` : "not recorded" });
+  }
   const workflows = path.join(info.repoRoot, ".github", "workflows");
   const hasRelease = fs.existsSync(workflows) && fs.readdirSync(workflows).some((f) => f.startsWith("merun-release") && fs.readFileSync(path.join(workflows, f), "utf8").includes(info.relative === "." ? '"CHANGELOG.md"' : `"${info.relative}/CHANGELOG.md"`));
   if (!hasRelease && fix) installReleaseWorkflow(root, loadProfile(config.profile));

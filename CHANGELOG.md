@@ -4,6 +4,16 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- `start` covers starting from scratch with the Deploy to Cloudflare button (asking about existing GitHub and Cloudflare accounts), finishing a site created that way (`finish`), and reconnecting a project that moved to a new owner (`rehome`).
+- Illustrated guides (English and Spanish) for the steps only a person can do: accounts, Deploy button, Claude's GitHub access, adding the plugin, allowed domains, connecting an existing repository.
+
+### Changed
+
+- Profile settings (name, site URL, language) are read and written by pattern, so they can change after a project is created. `static-astro` 0.4.0.
+- Projects no longer ask for a Cloudflare API token: previews come from GitHub checks and deploys from Workers Builds.
+
 ## [0.1.1] — 2026-12-07
 
 ### Changed

@@ -8,7 +8,7 @@ import { init, ensureImport, loadProfile } from "../plugin/scripts/profiles.mjs"
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "merun-"));
 const read = (...p) => fs.readFileSync(path.join(...p), "utf8");
 
-test("init copies the template and fills placeholders", () => {
+test("init copies the template and applies its settings", () => {
   const dir = path.join(tmp(), "site");
   init({ profile: "static-astro", dir, name: "mi-sitio", lang: "es", workersSubdomain: "ana" });
   assert.match(read(dir, "wrangler.jsonc"), /"name": "mi-sitio"/);
@@ -84,4 +84,40 @@ test("the release workflow creates releases only for changelog versions without 
   assert.match(calls, /release create site@v1\.0\.1 --target [0-9a-f]{40} --title 1\.0\.1 — 2026-12-07 --notes-file notes\.md\n--- notes\n- Arreglo\.\n/);
   assert.match(calls, /release create site@v1\.1\.0 .*\n--- notes\n- Galería nueva\.\n/);
   assert.doesNotMatch(calls, /@v1\.0\.0/);
+});
+
+test("finish completes a site created with the Deploy to Cloudflare button", async () => {
+  const { finish } = await import("../plugin/scripts/profiles.mjs");
+  const dir = tmp();
+  fs.cpSync(path.join(loadProfile("static-astro").dir, "template"), dir, { recursive: true });
+  const wrangler = path.join(dir, "wrangler.jsonc");
+  fs.writeFileSync(wrangler, read(wrangler).replace('"name": "site"', '"name": "taller-de-ana"'));
+  const result = finish({ dir, lang: "es", workersSubdomain: "ana" });
+  assert.equal(result.name, "taller-de-ana");
+  assert.equal(result.site, "https://taller-de-ana.ana.workers.dev/");
+  assert.match(read(dir, "package.json"), /"name": "taller-de-ana"/);
+  assert.match(read(dir, "astro.config.mjs"), /site: "https:\/\/taller-de-ana\.ana\.workers\.dev"/);
+  assert.match(read(dir, "src/layouts/Layout.astro"), /<html lang="es">/);
+  assert.ok(fs.existsSync(path.join(dir, ".gitignore")) && !fs.existsSync(path.join(dir, "gitignore")));
+  assert.ok(fs.existsSync(path.join(dir, ".merun/project.json")));
+  assert.throws(() => finish({ dir }), /already a merun-code project/);
+});
+
+test("rehome points a project that changed owner to the new accounts", async () => {
+  const { rehome, adopt } = await import("../plugin/scripts/profiles.mjs");
+  const { execFileSync } = await import("node:child_process");
+  const dir = path.join(tmp(), "site");
+  init({ profile: "static-astro", dir, name: "anuario", lang: "es", workersSubdomain: "merunga" });
+  adopt({ profile: "static-astro", dir, site: "https://anuario.merunga.workers.dev", tunnelUrl: "https://relay.merunga.workers.dev/" });
+  execFileSync("git", ["init", "-q"], { cwd: dir });
+  execFileSync("git", ["remote", "add", "origin", "https://github.com/micaela/anuario.git"], { cwd: dir });
+  const result = rehome({ dir, site: "https://anuario.mica.workers.dev" });
+  assert.deepEqual(result, { productionUrl: "https://anuario.mica.workers.dev/", repository: "micaela/anuario", tunnel: null });
+  assert.match(read(dir, "astro.config.mjs"), /site: "https:\/\/anuario\.mica\.workers\.dev"/);
+  const config = JSON.parse(read(dir, ".merun/project.json"));
+  assert.equal(config.tunnel, undefined);
+  assert.equal(config.repository, "micaela/anuario");
+  const env = JSON.parse(read(dir, ".merun/environment.json"));
+  assert.deepEqual(env.allowedHosts, ["*.mica.workers.dev"]);
+  assert.deepEqual(env.env, {});
 });

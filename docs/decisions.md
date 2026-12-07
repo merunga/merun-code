@@ -165,3 +165,12 @@ Findings fixed afterwards: one final summary came out in English (the session ho
 - **Publishing:** trusted publishing from `.github/workflows/publish.yml` on pushes to `main` that change `package.json`, only when that version is not on npm; Node 24 for npm 11. The first version is published by hand with 2FA, as trusted publishing needs an existing package.
 - **Found by testing the packed tarball with `npx`:** the template copy filter excluded every path containing `node_modules`, which includes the installed package itself, so nothing was copied; and npm drops `.gitignore` files from packages. Both fixed and covered by tests.
 - **First publication:** `merun-code@0.1.0` published by hand on 2026-12-07 (npm required 2FA on the account). npm left a `0.0.0-stage` placeholder version from the staged publish; `latest` points to 0.1.0. Trusted publishing for `publish.yml` is configured next on npmjs.com.
+
+## 2026-12-07 — Phase 3: starting from scratch and changing owners
+
+- **Greenfield through the profile's Deploy to Cloudflare button**, pointing at `plugin/profiles/static-astro/template` in this public repository (no separate template repository). The button creates the repository in the person's GitHub, the Worker and the Workers Builds connection. A session attached to the new repository then runs `finish`, which keeps the name chosen in the button flow and writes `.merun/`, the release workflow and the person's first content.
+- **Never assume missing accounts.** `start` asks whether the person already has GitHub and Cloudflare accounts and skips what exists.
+- **Projects that change owner** (a handed-over or forked site, like the yearbook moving to its original owner's repository): `.merun/project.json` records `repository`. The doctor flags a mismatch, or a production URL on another Workers subdomain, and `rehome` points the site and `.merun/` at the new owner's address, dropping the previous owner's tunnel.
+- **Profile settings by pattern** (`settings` in `profile.json`: name, site, language) replace fixed placeholders, so they can be read and changed after creation.
+- **No Cloudflare API token for projects:** previews come from GitHub check runs and deploys from Workers Builds. The token is only needed later, to deploy a person's tunnel relay (Phase 4).
+- **Illustrated guides** in `docs/guides/<lang>/` for steps only a person can do; screenshots are captured during the first run with a real person, since the screens need signed-in accounts.

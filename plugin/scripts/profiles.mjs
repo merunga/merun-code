@@ -78,7 +78,7 @@ export function adopt({ profile: name, dir, site, lang, content, tunnelUrl, work
   const deps = (({ dependencies = {}, devDependencies = {} }) => ({ ...dependencies, ...devDependencies }))(JSON.parse(fs.readFileSync(pkg, "utf8")));
   const missing = (profile.adopt?.requires ?? []).filter((d) => !deps[d]);
   if (missing.length) throw new Error(`Not a ${profile.name} project: missing ${missing.join(", ")}`);
-  writeMerunFiles(dir, profile, { site, lang, content, tunnelUrl, workersSubdomain: workersSubdomain ?? site?.match(/\.([^.]+)\.workers\.dev/)?.[1] ?? "example" });
+  writeMerunFiles(dir, profile, { site, lang, content, tunnelUrl, repository: gitRepository(dir), workersSubdomain: workersSubdomain ?? site?.match(/\.([^.]+)\.workers\.dev/)?.[1] ?? "example" });
   installPluginCheck(dir, profile);
   const workflow = installReleaseWorkflow(dir, profile);
   return { profile: profile.name, version: profile.version, dir: path.resolve(dir), workflow, needs: (profile.adopt?.devDependencies ?? []).filter((d) => !deps[d.replace(/@[^@]+$/, "")]) };
@@ -105,6 +105,7 @@ export function writeMerunFiles(projectDir, profile, vars) {
     ...(vars.site && { productionUrl: vars.site.replace(/\/?$/, "/") }),
     ...(vars.content && { content: vars.content }),
     ...(vars.tunnelUrl && { tunnel: { url: vars.tunnelUrl } }),
+    ...(vars.repository && { repository: vars.repository }),
   };
   fs.writeFileSync(path.join(merun, "project.json"), JSON.stringify(config, null, 2) + "\n");
   fs.writeFileSync(path.join(merun, "profile.md"), standardsFor(profile));
@@ -120,27 +121,92 @@ export function writeMerunFiles(projectDir, profile, vars) {
   ensureImport(projectDir);
 }
 
+export function gitRepository(dir) {
+  try {
+    const origin = execFileSync("git", ["remote", "get-url", "origin"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    const m = origin.match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?$/) ?? origin.match(/\/git\/([^/]+)\/([^/]+?)(?:\.git)?$/);
+    return m ? `${m[1]}/${m[2]}` : null;
+  } catch {
+    return null;
+  }
+}
+
+const specsFor = (profile, key) => profile.settings?.[key] ?? [];
+
+export function readSetting(dir, profile, key) {
+  for (const { file, pattern } of specsFor(profile, key)) {
+    const target = path.join(dir, file);
+    const m = fs.existsSync(target) && fs.readFileSync(target, "utf8").match(new RegExp(pattern));
+    if (m) return m[1];
+  }
+  return null;
+}
+
+export function applySettings(dir, profile, values) {
+  for (const [key, value] of Object.entries(values)) {
+    if (value == null) continue;
+    for (const { file, pattern } of specsFor(profile, key)) {
+      const target = path.join(dir, file);
+      if (!fs.existsSync(target)) continue;
+      const text = fs.readFileSync(target, "utf8");
+      const re = new RegExp(pattern);
+      const m = text.match(re);
+      if (!m) throw new Error(`${file}: cannot find the ${key} setting`);
+      fs.writeFileSync(target, text.replace(re, m[0].replace(m[1], value)));
+    }
+  }
+}
+
+function applyRenames(dir, profile) {
+  for (const [from, to] of Object.entries(profile.renames ?? {})) {
+    if (fs.existsSync(path.join(dir, from)) && !fs.existsSync(path.join(dir, to))) fs.renameSync(path.join(dir, from), path.join(dir, to));
+  }
+}
+
+const validName = (name) => {
+  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(name)) throw new Error(`Invalid name "${name}": use lowercase letters, digits and dashes`);
+};
+const defaultSite = (name, sub) => `https://${name}.${sub ?? "example"}.workers.dev`;
+
 export function init({ profile: name, dir, name: siteName, site, lang = "en", workersSubdomain }) {
   if (!dir || !siteName) throw new Error("dir and name are required");
-  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(siteName)) throw new Error(`Invalid name "${siteName}": use lowercase letters, digits and dashes`);
+  validName(siteName);
   if (fs.existsSync(dir) && fs.readdirSync(dir).length) throw new Error(`${dir} is not empty`);
   const profile = loadProfile(name);
-  const vars = { name: siteName, lang, site: site ?? `https://${siteName}.${workersSubdomain ?? "example"}.workers.dev`, workersSubdomain: workersSubdomain ?? "example" };
   const template = path.join(profile.dir, "template");
   fs.cpSync(template, dir, { recursive: true, filter: (src) => !/(^|[\\/])(node_modules|dist|\.astro)([\\/]|$)/.test(path.relative(template, src)) });
-  for (const [from, to] of Object.entries(profile.renames ?? {})) {
-    if (fs.existsSync(path.join(dir, from))) fs.renameSync(path.join(dir, from), path.join(dir, to));
-  }
-  for (const [file, replacements] of Object.entries(profile.placeholders ?? {})) {
-    const target = path.join(dir, file);
-    let text = fs.readFileSync(target, "utf8");
-    for (const [from, to] of Object.entries(replacements)) {
-      if (!text.includes(from)) throw new Error(`${file}: placeholder not found: ${from}`);
-      text = text.replaceAll(from, fill(to, vars));
-    }
-    fs.writeFileSync(target, text);
-  }
-  writeMerunFiles(dir, profile, vars);
+  return complete(dir, profile, { name: siteName, site: site ?? defaultSite(siteName, workersSubdomain), lang, workersSubdomain });
+}
+
+function complete(dir, profile, vars) {
+  applyRenames(dir, profile);
+  applySettings(dir, profile, { name: vars.name, site: vars.site, lang: vars.lang });
+  writeMerunFiles(dir, profile, { ...vars, workersSubdomain: vars.workersSubdomain ?? "example", repository: gitRepository(dir) });
   const workflow = installReleaseWorkflow(dir, profile);
-  return { profile: profile.name, version: profile.version, dir: path.resolve(dir), workflow };
+  return { profile: profile.name, version: profile.version, dir: path.resolve(dir), name: vars.name, site: vars.site.replace(/\/?$/, "/"), workflow };
+}
+
+export function finish({ profile: name = "static-astro", dir = ".", name: siteName, site, lang = "en", workersSubdomain }) {
+  if (fs.existsSync(path.join(dir, ".merun", "project.json"))) throw new Error("This is already a merun-code project");
+  const profile = loadProfile(name);
+  const current = readSetting(dir, profile, "name");
+  if (!current) throw new Error(`Not a ${profile.name} template: no name setting found`);
+  const finalName = siteName ?? current;
+  validName(finalName);
+  return complete(dir, profile, { name: finalName, site: site ?? defaultSite(finalName, workersSubdomain), lang, workersSubdomain });
+}
+
+export function rehome({ dir = ".", site, lang, tunnelUrl }) {
+  const config = readConfig(dir);
+  if (!config.profile) throw new Error("Not a merun-code project");
+  if (!site) throw new Error("site is required");
+  const profile = loadProfile(config.profile);
+  applySettings(dir, profile, { site, lang });
+  const workersSubdomain = site.match(/\.([^.]+)\.workers\.dev/)?.[1] ?? "example";
+  const { tunnel, ...rest } = config;
+  const next = { ...rest, productionUrl: site.replace(/\/?$/, "/"), repository: gitRepository(dir), ...(tunnelUrl && { tunnel: { url: tunnelUrl } }) };
+  fs.writeFileSync(path.join(dir, ".merun", "project.json"), JSON.stringify(next, null, 2) + "\n");
+  fs.rmSync(path.join(dir, ".merun", "environment.json"), { force: true });
+  writeMerunFiles(dir, profile, { workersSubdomain, tunnelUrl });
+  return { productionUrl: next.productionUrl, repository: next.repository, tunnel: next.tunnel?.url ?? null };
 }
