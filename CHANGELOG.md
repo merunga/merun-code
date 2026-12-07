@@ -6,6 +6,7 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ### Added
 
+- Change loop skills: `preview` (private link through the tunnel, with a published-preview fallback), `undo` (go back to any iteration before publishing), `check`, `spec` (records the settled change as an OpenSpec change in the person's language) and `tunnel`.
 - First stack profile, `static-astro`: an Astro site with Markdown pages, its contract, agent standards and session needs, and a script that creates a project from it (also inside a monorepo subfolder).
 - `merun` plugin skeleton with its marketplace manifest, the `help` skill and a session start hook that detects merun-code projects, including in monorepo subfolders.
 - Initial plan: README, agent instructions, roadmap, decision log and onboarding research questions.
