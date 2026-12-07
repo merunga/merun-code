@@ -4,7 +4,7 @@ Build and publish websites by talking to Claude Code — no technical background
 
 > **100% AI-generated.** All the code, specs and documentation in this repository were written by an AI coding agent (Claude Code, by Anthropic), directed by a human.
 
-> **Status: early development.** The plugin skeleton is in place; most skills are still to come (see `docs/roadmap.md`).
+> **Status: early development.** The plugin, its skills and the first profile (`static-astro`) work end to end; see `docs/roadmap.md` for what comes next.
 
 ## Install
 
