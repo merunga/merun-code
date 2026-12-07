@@ -136,3 +136,10 @@ Astro costs dependencies and install size; it buys a schema for content, fast ca
 - **Doctor probes wildcards with a random subdomain** (`merun-probe-<hex>.<suffix>`). Probing the production host gave a false positive, because exact hosts can be allowed one by one.
 - **Change `session-environment` implemented and archived.**
 - **Verified on the yearbook** (branch only, nothing published): "Quiero empezar a mantener este anuario con merun-code" produced `.merun/`, four accurate capability specs in Spanish, a changelog, pinned OpenSpec and passing checks, and left the existing rules intact. The first run named the branch and pull request in its reply; the start skill now carries the no-git-vocabulary rule itself, since the session hook only applies once a project exists.
+
+## 2026-12-07 — Releases from a workflow (change `release-workflow`)
+
+- **Finding:** publishing the yearbook's 1.0.0 from a cloud session merged and deployed fine, but `POST /releases` returned 403 ("Creating, editing, or deleting releases is not permitted for this session type"). Creating the tag through the refs API was also refused by the session's permission checks, and was not worked around.
+- **Decision:** a release workflow in each project (`.github/workflows/merun-release[-<folder>].yml` at the repository root, so it works for monorepo subfolders) runs on pushes to the default branch that touch the project's changelog. With the repository's own `GITHUB_TOKEN` (`permissions: contents: write`) it creates a tag and release for every changelog version without one, on the commit that introduced it. No token for the person to create; organizations that cap workflow permissions need "Read and write" enabled once.
+  - Discarded: manual releases (breaks the black box every time); a permission rule in the template (the release block is platform-side, project permission rules only apply once the folder is trusted, and a tag alone has no notes).
+- **static-astro 0.3.0** adds the workflow; `doctor --fix` installs it in existing projects.

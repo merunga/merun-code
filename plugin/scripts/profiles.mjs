@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 export const PROFILES = path.resolve(import.meta.dirname, "../profiles");
 
@@ -47,6 +48,29 @@ export function installPluginCheck(projectDir, profile) {
   fs.writeFileSync(file, JSON.stringify(settings, null, 2) + "\n");
 }
 
+function gitRoot(dir) {
+  try { return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return null; }
+}
+
+function defaultBranch(repo) {
+  try { return execFileSync("git", ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim().replace(/^origin\//, ""); } catch {}
+  try { return execFileSync("git", ["branch", "--show-current"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || "main"; } catch { return "main"; }
+}
+
+export function installReleaseWorkflow(projectDir, profile) {
+  const source = path.join(profile.dir, "workflows", "release.yml");
+  if (!fs.existsSync(source)) return null;
+  const root = path.resolve(projectDir);
+  const repo = gitRoot(root) ?? root;
+  const rel = path.relative(repo, root);
+  const slug = rel ? rel.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() : "";
+  const file = path.join(repo, ".github", "workflows", `merun-release${slug ? `-${slug}` : ""}.yml`);
+  const vars = { projectDir: rel || ".", changelogPath: rel ? `${rel}/CHANGELOG.md` : "CHANGELOG.md", tagPrefix: rel ? `${rel}@v` : "v", defaultBranch: defaultBranch(repo) };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, fill(fs.readFileSync(source, "utf8"), vars));
+  return path.relative(repo, file);
+}
+
 export function adopt({ profile: name, dir, site, lang, content, tunnelUrl, workersSubdomain }) {
   const profile = loadProfile(name);
   const pkg = path.join(dir, "package.json");
@@ -56,7 +80,8 @@ export function adopt({ profile: name, dir, site, lang, content, tunnelUrl, work
   if (missing.length) throw new Error(`Not a ${profile.name} project: missing ${missing.join(", ")}`);
   writeMerunFiles(dir, profile, { site, lang, content, tunnelUrl, workersSubdomain: workersSubdomain ?? site?.match(/\.([^.]+)\.workers\.dev/)?.[1] ?? "example" });
   installPluginCheck(dir, profile);
-  return { profile: profile.name, version: profile.version, dir: path.resolve(dir), needs: (profile.adopt?.devDependencies ?? []).filter((d) => !deps[d.replace(/@[^@]+$/, "")]) };
+  const workflow = installReleaseWorkflow(dir, profile);
+  return { profile: profile.name, version: profile.version, dir: path.resolve(dir), workflow, needs: (profile.adopt?.devDependencies ?? []).filter((d) => !deps[d.replace(/@[^@]+$/, "")]) };
 }
 
 export function refreshStandards(projectDir) {
@@ -112,5 +137,6 @@ export function init({ profile: name, dir, name: siteName, site, lang = "en", wo
     fs.writeFileSync(target, text);
   }
   writeMerunFiles(dir, profile, vars);
-  return { profile: profile.name, version: profile.version, dir: path.resolve(dir) };
+  const workflow = installReleaseWorkflow(dir, profile);
+  return { profile: profile.name, version: profile.version, dir: path.resolve(dir), workflow };
 }

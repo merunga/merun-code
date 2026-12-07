@@ -1,0 +1,33 @@
+name: merun release ({{projectDir}})
+
+on:
+  push:
+    branches: [{{defaultBranch}}]
+    paths: ["{{changelogPath}}"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Create a release for each changelog version without a tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGELOG: "{{changelogPath}}"
+          PREFIX: "{{tagPrefix}}"
+        run: |
+          [ -f "$CHANGELOG" ] || exit 0
+          grep -E '^## [0-9]+\.[0-9]+\.[0-9]+' "$CHANGELOG" | tac | while read -r heading; do
+            version=$(echo "$heading" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+            tag="$PREFIX$version"
+            git rev-parse -q --verify "refs/tags/$tag" >/dev/null && continue
+            awk -v h="$heading" '$0 == h {f=1; next} /^## / {f=0} f' "$CHANGELOG" | sed '/./,$!d' > notes.md
+            target=$(git log --reverse --format=%H -S "$heading" -- "$CHANGELOG" | head -1)
+            gh release create "$tag" --target "${target:-$GITHUB_SHA}" --title "${heading#\#\# }" --notes-file notes.md
+          done

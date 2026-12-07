@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { describe } from "./project.mjs";
-import { readConfig, refreshStandards } from "./profiles.mjs";
+import { readConfig, refreshStandards, installReleaseWorkflow, loadProfile } from "./profiles.mjs";
 
 const run = (cmd, args, opts = {}) => { try { return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 15000, ...opts }).trim(); } catch { return null; } };
 
@@ -39,6 +39,10 @@ export function checkProject(root, { fix = false } = {}) {
   findings.push({ id: "environment-declaration", ok: fs.existsSync(path.join(root, ".merun", "environment.json")) });
   findings.push({ id: "production-url", ok: !!config.productionUrl });
   findings.push({ id: "github", ok: !!info.github });
+  const workflows = path.join(info.repoRoot, ".github", "workflows");
+  const hasRelease = fs.existsSync(workflows) && fs.readdirSync(workflows).some((f) => f.startsWith("merun-release") && fs.readFileSync(path.join(workflows, f), "utf8").includes(info.relative === "." ? '"CHANGELOG.md"' : `"${info.relative}/CHANGELOG.md"`));
+  if (!hasRelease && fix) installReleaseWorkflow(root, loadProfile(config.profile));
+  findings.push({ id: "release-workflow", ok: hasRelease || fix, ...(!hasRelease && fix && { fixed: true }) });
   return findings;
 }
 

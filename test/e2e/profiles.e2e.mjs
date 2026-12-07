@@ -26,5 +26,6 @@ test("static-astro works in a monorepo subfolder and under a base path", () => {
   run("npm", ["ci", "--no-audit", "--no-fund"], dir);
   run("npm", ["test"], dir, { BASE_PATH: "/site/" });
   assert.match(fs.readFileSync(path.join(dir, "dist/index.html"), "utf8"), /href="\/site\/about\/"/);
-  assert.deepEqual(fs.readdirSync(repo).sort(), [".git", "apps", "package.json"]);
+  assert.deepEqual(fs.readdirSync(repo).sort(), [".git", ".github", "apps", "package.json"]);
+  assert.deepEqual(fs.readdirSync(path.join(repo, ".github/workflows")), ["merun-release-apps-site.yml"]);
 });

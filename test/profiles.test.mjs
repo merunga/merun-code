@@ -45,3 +45,41 @@ test("ensureImport keeps existing rules, follows symlinks and does not duplicate
   assert.equal(read(dir, "AGENTS.md"), "# Reglas\n\nSin apellidos.\n\n@.merun/profile.md\n");
   assert.ok(fs.lstatSync(path.join(dir, "CLAUDE.md")).isSymbolicLink());
 });
+
+test("the release workflow goes to the repository root with the project's paths", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const repo = tmp();
+  execFileSync("git", ["init", "-q", "-b", "main"], { cwd: repo });
+  init({ profile: "static-astro", dir: path.join(repo, "apps/site"), name: "site" });
+  const yml = read(repo, ".github/workflows/merun-release-apps-site.yml");
+  assert.match(yml, /paths: \["apps\/site\/CHANGELOG\.md"\]/);
+  assert.match(yml, /PREFIX: "apps\/site@v"/);
+  assert.match(yml, /branches: \[main\]/);
+  assert.match(yml, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+  const root = tmp();
+  init({ profile: "static-astro", dir: path.join(root, "site"), name: "site" });
+  assert.match(read(root, "site/.github/workflows/merun-release.yml"), /PREFIX: "v"/);
+});
+
+test("the release workflow creates releases only for changelog versions without a tag", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const repo = tmp();
+  const sh = (cmd, env = {}) => execFileSync("bash", ["-c", cmd], { cwd: repo, encoding: "utf8", env: { ...process.env, ...env } });
+  sh("git init -q -b main && git config user.email t@t && git config user.name t");
+  init({ profile: "static-astro", dir: repo + "/site", name: "site" });
+  fs.writeFileSync(path.join(repo, "site/CHANGELOG.md"), "# Novedades\n\n## 1.0.0 — 2026-12-07\n\n- Primera.\n");
+  sh("git add -A && git commit -qm uno && git tag site@v1.0.0");
+  fs.writeFileSync(path.join(repo, "site/CHANGELOG.md"), "# Novedades\n\n## 1.1.0 — 2026-12-08\n\n- Galería nueva.\n\n## 1.0.1 — 2026-12-07\n\n- Arreglo.\n\n## 1.0.0 — 2026-12-07\n\n- Primera.\n");
+  sh("git commit -qam dos");
+  const yml = fs.readFileSync(path.join(repo, ".github/workflows/merun-release-site.yml"), "utf8");
+  assert.match(yml, /CHANGELOG: "site\/CHANGELOG\.md"/);
+  const script = yml.split("run: |\n")[1].split("\n").map((l) => l.slice(10)).join("\n");
+  fs.mkdirSync(path.join(repo, "bin"));
+  fs.writeFileSync(path.join(repo, "bin/gh"), '#!/bin/bash\necho "$@" >> calls.log\necho "--- notes" >> calls.log\ncat notes.md >> calls.log\n', { mode: 0o755 });
+  sh(script, { PATH: `${repo}/bin:${process.env.PATH}`, CHANGELOG: "site/CHANGELOG.md", PREFIX: "site@v", GITHUB_SHA: "HEAD" });
+  const calls = read(repo, "calls.log");
+  assert.equal((calls.match(/^release create/gm) ?? []).length, 2);
+  assert.match(calls, /release create site@v1\.0\.1 --target [0-9a-f]{40} --title 1\.0\.1 — 2026-12-07 --notes-file notes\.md\n--- notes\n- Arreglo\.\n/);
+  assert.match(calls, /release create site@v1\.1\.0 .*\n--- notes\n- Galería nueva\.\n/);
+  assert.doesNotMatch(calls, /@v1\.0\.0/);
+});
