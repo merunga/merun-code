@@ -53,7 +53,7 @@ Ask first, and skip whatever already exists. Many people already have GitHub or 
 This happens when someone hands their site over, or forks it: the repository arrives with another person's web address and preview link.
 
 1. Make sure the site is connected to Workers Builds in **their** Cloudflare account. If it is not, guide `connect-existing-repo`: Workers & Pages › Create › Import a repository, with the root directory set to the project folder. Ask for the web address it shows.
-2. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rehome.mjs" --dir <project folder> --site <their web address>`. It updates the address in the site and in `.merun/`, drops the previous owner's preview link, and records the repository.
+2. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rehome.mjs" --dir <project folder> --site <their web address>`. It updates the address in the site and in `.merun/`, drops the previous owner's preview link, and records the repository. Then replace the previous address in the project's README and docs, and tell the person that any notes about the previous owner's preview link (for example a tunnel folder) no longer apply to them.
 3. Their own private preview link comes later (a relay in their account). Until then `preview` uses the published preview of each change, which needs the wildcard host: guide `allowed-domains`.
 4. Run the `check` and `doctor` skills. Save a checkpoint ("<site> ahora se publica desde tu cuenta" in their language).
 5. Offer to publish, so the site goes live at their address with their first version.
