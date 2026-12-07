@@ -8,6 +8,7 @@ const { values } = parseArgs({
     site: { type: "string" },
     lang: { type: "string" },
     content: { type: "string", multiple: true },
+    sources: { type: "string" },
     "tunnel-url": { type: "string" },
     "workers-subdomain": { type: "string" },
   },

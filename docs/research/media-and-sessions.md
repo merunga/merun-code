@@ -21,6 +21,8 @@ The yearbook's source material lived in Google Drive: about 1.5 GB of high-resol
    - the person's language
    - a name the person chooses, recorded in `.merun/project.json`
 
+6b. **Small batches without a computer.** For a few photos already on the phone, can they reach a cloud session's disk without going through the conversation (for example an upload page served through the preview link)?
+
 ## When the session needs a computer
 
 6. **Detecting heavy work.** The plugin should notice when a task involves a lot of data (gigabytes of media, long video processing) and say so: "this needs your computer" or "this will take a while here". The goal is still to solve it from a cloud session whenever possible.
