@@ -23,10 +23,20 @@ export function describe(start) {
   const profile = loadProfile(config.profile);
   let repoRoot = root;
   try { repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8" }).trim(); } catch {}
+  let github = null;
+  try {
+    const origin = execFileSync("git", ["remote", "get-url", "origin"], { cwd: root, encoding: "utf8" }).trim();
+    const m = origin.match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?$/) ?? origin.match(/\/git\/([^/]+)\/([^/]+?)(?:\.git)?$/);
+    if (m) github = { owner: m[1], repo: m[2] };
+  } catch {}
+  const relative = path.relative(repoRoot, root) || ".";
   return {
     root,
     repoRoot,
-    relative: path.relative(repoRoot, root) || ".",
+    relative,
+    github,
+    productionUrl: config.productionUrl ?? null,
+    tagPrefix: relative === "." ? "v" : `${relative}@v`,
     profile: profile.name,
     profileVersion: config.profileVersion,
     profileCurrent: profile.version,
