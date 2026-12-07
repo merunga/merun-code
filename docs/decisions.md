@@ -127,3 +127,12 @@ Astro costs dependencies and install size; it buys a schema for content, fast ca
 - **Release prepare happens on the session branch before the merge** (archive the OpenSpec changes, changelog entry, commit), so `main` receives the archived specs and the changelog together with the change. The GitHub release is created after production is verified, pointing at the merge commit.
 - **The production URL is stored in `.merun/project.json`** (`productionUrl`), written by `init` from the site URL, so skills do not parse stack-specific config.
 - **Rollback restores an earlier tag's files on a fresh branch from the default branch, keeping `CHANGELOG.md` and `openspec/changes/archive/`**, then goes through the normal publish pipeline as a patch release. History and the record of changes are never lost.
+
+## 2026-12-07 — Start, doctor and ask
+
+- **Adopt keeps everything the person owns.** `adopt.mjs` checks the profile's requirements (`astro` for static-astro), writes `.merun/` (production URL, content folders, tunnel URL), appends the import to the existing instructions file and merges the plugin check into `.claude/settings.json`. Removing stack conventions from the project's own rules needs the person's agreement.
+- **Content folders are per project** (`content` in `.merun/project.json`): the yearbook uses `proyectos/`, new projects `content/`. The profile standards refer to that setting instead of a fixed folder.
+- **Profile version 0.2.0** (standards changed). The doctor refreshes `.merun/profile.md` and `profileVersion` on its own, since they are managed files.
+- **Doctor probes wildcards with a random subdomain** (`merun-probe-<hex>.<suffix>`). Probing the production host gave a false positive, because exact hosts can be allowed one by one.
+- **Change `session-environment` implemented and archived.**
+- **Verified on the yearbook** (branch only, nothing published): "Quiero empezar a mantener este anuario con merun-code" produced `.merun/`, four accurate capability specs in Spanish, a changelog, pinned OpenSpec and passing checks, and left the existing rules intact. The first run named the branch and pull request in its reply; the start skill now carries the no-git-vocabulary rule itself, since the session hook only applies once a project exists.

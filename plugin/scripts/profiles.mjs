@@ -29,13 +29,69 @@ export function ensureImport(projectDir) {
   if (!text.split("\n").some((l) => l.trim() === line)) fs.writeFileSync(real, `${text.replace(/\n*$/, "\n\n")}${line}\n`);
 }
 
+export function readConfig(projectDir) {
+  try { return JSON.parse(fs.readFileSync(path.join(projectDir, ".merun", "project.json"), "utf8")); } catch { return {}; }
+}
+
+export function installPluginCheck(projectDir, profile) {
+  const src = path.join(profile.dir, "template", ".claude");
+  const dest = path.join(projectDir, ".claude");
+  fs.mkdirSync(dest, { recursive: true });
+  fs.copyFileSync(path.join(src, "merun-check.mjs"), path.join(dest, "merun-check.mjs"));
+  const file = path.join(dest, "settings.json");
+  const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  const hook = JSON.parse(fs.readFileSync(path.join(src, "settings.json"), "utf8")).hooks.SessionStart[0];
+  settings.hooks ??= {};
+  settings.hooks.SessionStart ??= [];
+  if (!JSON.stringify(settings.hooks.SessionStart).includes("merun-check.mjs")) settings.hooks.SessionStart.push(hook);
+  fs.writeFileSync(file, JSON.stringify(settings, null, 2) + "\n");
+}
+
+export function adopt({ profile: name, dir, site, lang, content, tunnelUrl, workersSubdomain }) {
+  const profile = loadProfile(name);
+  const pkg = path.join(dir, "package.json");
+  if (!fs.existsSync(pkg)) throw new Error(`${dir} has no package.json`);
+  const deps = (({ dependencies = {}, devDependencies = {} }) => ({ ...dependencies, ...devDependencies }))(JSON.parse(fs.readFileSync(pkg, "utf8")));
+  const missing = (profile.adopt?.requires ?? []).filter((d) => !deps[d]);
+  if (missing.length) throw new Error(`Not a ${profile.name} project: missing ${missing.join(", ")}`);
+  writeMerunFiles(dir, profile, { site, lang, content, tunnelUrl, workersSubdomain: workersSubdomain ?? site?.match(/\.([^.]+)\.workers\.dev/)?.[1] ?? "example" });
+  installPluginCheck(dir, profile);
+  return { profile: profile.name, version: profile.version, dir: path.resolve(dir), needs: (profile.adopt?.devDependencies ?? []).filter((d) => !deps[d.replace(/@[^@]+$/, "")]) };
+}
+
+export function refreshStandards(projectDir) {
+  const config = readConfig(projectDir);
+  const profile = loadProfile(config.profile);
+  const merun = path.join(projectDir, ".merun");
+  fs.writeFileSync(path.join(merun, "profile.md"), standardsFor(profile));
+  fs.writeFileSync(path.join(merun, "project.json"), JSON.stringify({ ...config, profileVersion: profile.version }, null, 2) + "\n");
+  ensureImport(projectDir);
+  return { from: config.profileVersion, to: profile.version };
+}
+
 export function writeMerunFiles(projectDir, profile, vars) {
   const merun = path.join(projectDir, ".merun");
   fs.mkdirSync(merun, { recursive: true });
-  const config = { profile: profile.name, profileVersion: profile.version, ...(vars.site && { productionUrl: vars.site.replace(/\/?$/, "/") }) };
+  const previous = readConfig(projectDir);
+  const config = {
+    ...previous,
+    profile: profile.name,
+    profileVersion: profile.version,
+    ...(vars.site && { productionUrl: vars.site.replace(/\/?$/, "/") }),
+    ...(vars.content && { content: vars.content }),
+    ...(vars.tunnelUrl && { tunnel: { url: vars.tunnelUrl } }),
+  };
   fs.writeFileSync(path.join(merun, "project.json"), JSON.stringify(config, null, 2) + "\n");
   fs.writeFileSync(path.join(merun, "profile.md"), standardsFor(profile));
-  fs.writeFileSync(path.join(merun, "environment.json"), environmentFor(profile, vars));
+  const envFile = path.join(merun, "environment.json");
+  if (!fs.existsSync(envFile)) {
+    const env = JSON.parse(environmentFor(profile, vars));
+    if (vars.tunnelUrl) {
+      env.allowedHosts = [...new Set([...env.allowedHosts, new URL(vars.tunnelUrl).hostname])];
+      env.env = { ...env.env, TUNNEL_AGENT_TOKEN: null };
+    }
+    fs.writeFileSync(envFile, JSON.stringify(env, null, 2) + "\n");
+  }
   ensureImport(projectDir);
 }
 

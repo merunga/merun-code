@@ -125,3 +125,48 @@ test("restore can keep files such as the changelog", () => {
   assert.match(fs.readFileSync(path.join(root, "content/pages/index.md"), "utf8"), /Uno/);
   assert.equal(fs.readFileSync(log, "utf8"), "v1\nv2\n");
 });
+
+test("adopt marks an existing Astro site without touching its rules or content", async () => {
+  const { adopt } = await import("../plugin/scripts/profiles.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "merun-adopt-"));
+  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ dependencies: { astro: "7.4.13" } }));
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), "# Reglas\n");
+  fs.symlinkSync("AGENTS.md", path.join(dir, "CLAUDE.md"));
+  fs.mkdirSync(path.join(dir, ".claude"));
+  fs.writeFileSync(path.join(dir, ".claude/settings.json"), JSON.stringify({ permissions: { allow: ["Bash(npm test)"] } }));
+  const result = adopt({ profile: "static-astro", dir, site: "https://anuario.ana.workers.dev", lang: "es", content: ["proyectos/"], tunnelUrl: "https://relay.ana.workers.dev/" });
+  assert.deepEqual(result.needs, ["@fission-ai/openspec@1.7.0"]);
+  const config = JSON.parse(fs.readFileSync(path.join(dir, ".merun/project.json"), "utf8"));
+  assert.deepEqual(config.content, ["proyectos/"]);
+  assert.equal(config.productionUrl, "https://anuario.ana.workers.dev/");
+  assert.equal(config.tunnel.url, "https://relay.ana.workers.dev/");
+  const declared = JSON.parse(fs.readFileSync(path.join(dir, ".merun/environment.json"), "utf8"));
+  assert.deepEqual(declared.allowedHosts, ["*.ana.workers.dev", "relay.ana.workers.dev"]);
+  assert.deepEqual(declared.env, { TUNNEL_AGENT_TOKEN: null });
+  assert.equal(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), "# Reglas\n\n@.merun/profile.md\n");
+  const settings = JSON.parse(fs.readFileSync(path.join(dir, ".claude/settings.json"), "utf8"));
+  assert.deepEqual(settings.permissions.allow, ["Bash(npm test)"]);
+  assert.match(JSON.stringify(settings.hooks), /merun-check\.mjs/);
+  adopt({ profile: "static-astro", dir, site: "https://anuario.ana.workers.dev" });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, ".claude/settings.json"), "utf8")).hooks.SessionStart.length, 1);
+  assert.throws(() => adopt({ profile: "static-astro", dir: fs.mkdtempSync(path.join(os.tmpdir(), "x-")) }), /no package.json/);
+});
+
+test("doctor refreshes outdated standards and checks the declared environment", async () => {
+  const { checkProject, checkEnvironment } = await import("../plugin/scripts/doctor.mjs");
+  const { root } = monorepo();
+  const configFile = path.join(root, ".merun/project.json");
+  fs.writeFileSync(configFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(configFile, "utf8")), profileVersion: "0.0.1" }));
+  assert.equal(checkProject(root).find((f) => f.id === "profile-standards").ok, false);
+  const fixed = checkProject(root, { fix: true }).find((f) => f.id === "profile-standards");
+  assert.equal(fixed.fixed.from, "0.0.1");
+  assert.equal(describe(root).outdated, false);
+  fs.writeFileSync(path.join(root, ".merun/environment.json"), JSON.stringify({ allowedHosts: ["*.example.workers.dev", "relay.example.com"], env: { TUNNEL_AGENT_TOKEN: null }, secrets: [{ name: "Cloudflare API", hosts: ["api.cloudflare.com"], header: "Authorization: Bearer" }] }));
+  const saved = process.env.TUNNEL_AGENT_TOKEN;
+  delete process.env.TUNNEL_AGENT_TOKEN;
+  const probed = [];
+  const env = checkEnvironment(root, { probe: (host) => (probed.push(host), { ok: host !== "relay.example.com" }) });
+  assert.match(probed[0], /^merun-probe-[0-9a-f]{8}\.example\.workers\.dev$/);
+  if (saved) process.env.TUNNEL_AGENT_TOKEN = saved;
+  assert.deepEqual(env.map((f) => [f.id, f.ok]), [["env:TUNNEL_AGENT_TOKEN", false], ["host:*.example.workers.dev", true], ["host:relay.example.com", false], ["secret:Cloudflare API", null]]);
+});

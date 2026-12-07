@@ -36,6 +36,7 @@ export function describe(start) {
     relative,
     github,
     productionUrl: config.productionUrl ?? null,
+    content: config.content ?? profile.content,
     tagPrefix: relative === "." ? "v" : `${relative}@v`,
     profile: profile.name,
     profileVersion: config.profileVersion,
