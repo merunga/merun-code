@@ -4,6 +4,11 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- Replies always use the person's language, including progress updates and final summaries.
+- Publishing no longer waits on a duplicated Cloudflare build entry that stays "in progress".
+
 ### Added
 
 - Release workflow in each project: GitHub Actions creates the tag and release for every changelog version, because cloud sessions cannot create releases. No token needed.

@@ -143,3 +143,17 @@ Astro costs dependencies and install size; it buys a schema for content, fast ca
 - **Decision:** a release workflow in each project (`.github/workflows/merun-release[-<folder>].yml` at the repository root, so it works for monorepo subfolders) runs on pushes to the default branch that touch the project's changelog. With the repository's own `GITHUB_TOKEN` (`permissions: contents: write`) it creates a tag and release for every changelog version without one, on the commit that introduced it. No token for the person to create; organizations that cap workflow permissions need "Read and write" enabled once.
   - Discarded: manual releases (breaks the black box every time); a permission rule in the template (the release block is platform-side, project permission rules only apply once the folder is trusted, and a tag alone has no notes).
 - **static-astro 0.3.0** adds the workflow; `doctor --fix` installs it in existing projects.
+
+## 2026-12-07 — Yearbook maintained through merun-code (Phase 2 exit)
+
+Every step ran in real Claude Code sessions with the plugin, from plain requests in Spanish:
+
+| Step | Request | Result |
+|---|---|---|
+| Adopt | "Quiero empezar a mantener este anuario con merun-code" | `.merun/`, four capability specs in Spanish, changelog, pinned OpenSpec |
+| Publish 1.0.0 | "Publicá el anuario con lo que preparamos" | merged, deployed and verified; release blocked by the session (fixed by the release workflow) |
+| Publish 1.1.0 | release workflow added | releases v1.0.0 (backfilled) and v1.1.0 created by the workflow |
+| Publish 1.2.0 | invisible `<meta name="generator">` | live, verified on all pages |
+| Rollback | "Volvé el sitio a la versión anterior a la última publicación" | 1.2.1 restores 1.1.0's files, keeps the changelog and archived changes; tag in production removed |
+
+Findings fixed afterwards: one final summary came out in English (the session hook now says to always answer in the person's language), and a duplicated Cloudflare check entry stuck "in progress" delayed each publish by about 8 minutes (publish now groups Workers Builds runs by build ID). The rollback took about 10 minutes end to end, almost all of it waiting on checks and the build.

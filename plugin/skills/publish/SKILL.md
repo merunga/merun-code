@@ -6,7 +6,7 @@ allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/project.mjs" *), Bash(no
 
 # Publish
 
-Publishing is always the person's decision. Show only progress in plain words in their language, and at the end the link to the live site. Never mention branches, pull requests, merges or tags unless they ask. Use only `gh api` (REST) for GitHub: cloud sessions block `gh pr`, tag pushes and branch deletion.
+Publishing is always the person's decision. Show only progress in plain words in their language (every message, including the final summary), and at the end the link to the live site. Never mention branches, pull requests, merges or tags unless they ask. Use only `gh api` (REST) for GitHub: cloud sessions block `gh pr`, tag pushes and branch deletion.
 
 1. **Project.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/project.mjs"`: use `root`, `commands`, `github`, `productionUrl` and `tagPrefix`. If `github` is null, explain that the project is not connected to GitHub yet and stop.
 2. **Settle.** Save pending work with `node "${CLAUDE_PLUGIN_ROOT}/scripts/checkpoint.mjs" save --project "<root>" --message "<summary>"`. If the session's changes have no OpenSpec change yet in `openspec/changes/`, run the `spec` skill first. If there is nothing to publish (`checkpoint.mjs list` returns no iterations), say so and stop.
@@ -20,7 +20,7 @@ Publishing is always the person's decision. Show only progress in plain words in
 7. **Ship.**
    1. Push with `node "${CLAUDE_PLUGIN_ROOT}/scripts/checkpoint.mjs" save`, or with `git push` if nothing is left to save.
    2. Find an open pull request from the session branch to the default branch with `gh api "repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=open"`. Otherwise create one with `gh api repos/<owner>/<repo>/pulls -f base=<default> -f head=<branch> -f title=... -f body=...`, with title and body in the person's language (the changelog entry).
-   3. Wait for every check on the head commit: `gh api "repos/<owner>/<repo>/commits/<sha>/check-runs?filter=all&per_page=100"`, polling every minute for up to 15 minutes. All must succeed or be skipped. If one fails, try to fix it, push and wait again; if you cannot, stop and explain.
+   3. Wait for every check on the head commit: `gh api "repos/<owner>/<repo>/commits/<sha>/check-runs?filter=all&per_page=100"`, polling every minute for up to 15 minutes. All must succeed or be skipped. Cloudflare sometimes reports the same build twice and leaves one entry "in progress" forever: group `Workers Builds` runs by the build ID in their `details_url` and use the most recent state of each build, so a finished build counts as finished. If one fails, try to fix it, push and wait again; if you cannot, stop and explain.
    4. Merge with `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/merge -f merge_method=merge -f sha=<head sha>`.
 8. **Verify production.**
    1. Wait for the `Workers Builds` check of the merge commit (`merge_commit_sha` from `gh api repos/<owner>/<repo>/pulls/<n>`).
