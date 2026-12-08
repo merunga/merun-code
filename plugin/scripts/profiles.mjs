@@ -34,6 +34,25 @@ export function readConfig(projectDir) {
   try { return JSON.parse(fs.readFileSync(path.join(projectDir, ".merun", "project.json"), "utf8")); } catch { return {}; }
 }
 
+export function installMedia(projectDir, profile) {
+  const media = profile.media;
+  if (!media) return null;
+  const target = path.join(projectDir, media.script);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(path.join(profile.dir, "template", media.script), target);
+  const pkgFile = path.join(projectDir, "package.json");
+  const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
+  if (!pkg.scripts?.media) {
+    pkg.scripts = { ...pkg.scripts, media: media.npmScript };
+    fs.writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
+  }
+  const ignore = path.join(projectDir, ".gitignore");
+  const lines = fs.existsSync(ignore) ? fs.readFileSync(ignore, "utf8").split("\n") : [];
+  const missing = media.gitignore.filter((l) => !lines.includes(l));
+  if (missing.length) fs.writeFileSync(ignore, `${lines.join("\n").replace(/\n*$/, "\n")}${missing.join("\n")}\n`.replace(/^\n/, ""));
+  return media.script;
+}
+
 export function installPluginCheck(projectDir, profile) {
   const src = path.join(profile.dir, "template", ".claude");
   const dest = path.join(projectDir, ".claude");
@@ -71,15 +90,16 @@ export function installReleaseWorkflow(projectDir, profile) {
   return path.relative(repo, file);
 }
 
-export function adopt({ profile: name, dir, site, lang, content, tunnelUrl, workersSubdomain }) {
+export function adopt({ profile: name, dir, site, lang, content, sources, tunnelUrl, workersSubdomain }) {
   const profile = loadProfile(name);
   const pkg = path.join(dir, "package.json");
   if (!fs.existsSync(pkg)) throw new Error(`${dir} has no package.json`);
   const deps = (({ dependencies = {}, devDependencies = {} }) => ({ ...dependencies, ...devDependencies }))(JSON.parse(fs.readFileSync(pkg, "utf8")));
   const missing = (profile.adopt?.requires ?? []).filter((d) => !deps[d]);
   if (missing.length) throw new Error(`Not a ${profile.name} project: missing ${missing.join(", ")}`);
-  writeMerunFiles(dir, profile, { site, lang, content, tunnelUrl, repository: gitRepository(dir), workersSubdomain: workersSubdomain ?? site?.match(/\.([^.]+)\.workers\.dev/)?.[1] ?? "example" });
+  writeMerunFiles(dir, profile, { site, lang, content, sources, tunnelUrl, repository: gitRepository(dir), workersSubdomain: workersSubdomain ?? site?.match(/\.([^.]+)\.workers\.dev/)?.[1] ?? "example" });
   installPluginCheck(dir, profile);
+  installMedia(dir, profile);
   const workflow = installReleaseWorkflow(dir, profile);
   return { profile: profile.name, version: profile.version, dir: path.resolve(dir), workflow, needs: (profile.adopt?.devDependencies ?? []).filter((d) => !deps[d.replace(/@[^@]+$/, "")]) };
 }
@@ -106,6 +126,7 @@ export function writeMerunFiles(projectDir, profile, vars) {
     ...(vars.content && { content: vars.content }),
     ...(vars.tunnelUrl && { tunnel: { url: vars.tunnelUrl } }),
     ...(vars.repository && { repository: vars.repository }),
+    ...((vars.sources || (!previous.sources && profile.sources && !vars.content)) && { sources: vars.sources ?? profile.sources }),
   };
   fs.writeFileSync(path.join(merun, "project.json"), JSON.stringify(config, null, 2) + "\n");
   fs.writeFileSync(path.join(merun, "profile.md"), standardsFor(profile));

@@ -1,6 +1,6 @@
 {
   "name": "static-astro",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Static website built with Astro, content in Markdown, deployed as Cloudflare Workers static assets.",
   "output": "dist",
   "port": { "env": "PORT", "default": 4321 },
@@ -16,11 +16,14 @@
     },
     "build": "npm run build",
     "check": "npm test",
-    "specs": "npx openspec validate --all --strict"
+    "specs": "npx openspec validate --all --strict",
+    "media": "npm run media --"
   },
   "deploy": { "type": "workers-builds", "config": "wrangler.jsonc" },
   "content": ["content/"],
-  "adopt": { "requires": ["astro"], "devDependencies": ["@fission-ai/openspec@1.7.0"] },
+  "sources": "sources/",
+  "media": { "script": "scripts/media.mjs", "npmScript": "node scripts/media.mjs", "gitignore": ["sources/", ".merun/local.json"] },
+  "adopt": { "requires": ["astro"], "devDependencies": ["@fission-ai/openspec@1.7.0", "heic-decode@2.1.0"] },
   "renames": { "gitignore": ".gitignore" },
   "settings": {
     "name": [

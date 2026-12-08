@@ -35,7 +35,8 @@ Exit criteria: the yearbook is maintained through merun-code end to end, includi
 
 - Greenfield setup with guided account creation and connections, informed by the onboarding research.
 - Adopting an existing repository, including a subfolder of a monorepo.
-- `doctor` with local installation of Node, git and `gh`.
+- `doctor` installs what a computer needs for local work (Node, git, GitHub sign-in) by itself, with an illustrated `prepare-computer` guide as fallback, tested on Windows and macOS. Asked only when the person brings heavy material, never during onboarding.
+- Media pipeline: measure, convert (HEIC/JPEG to WebP, oriented, no metadata) and verify, in the cloud or on the person's computer; a page to choose photos from the phone.
 - Heavy source material (Drive, local folders), media pipeline, and moving work between the person's computer and cloud sessions (`docs/research/media-and-sessions.md`).
 
 Exit criteria: a non-technical person creates and publishes a site from zero, on their own accounts, from a phone.

@@ -174,3 +174,28 @@ Findings fixed afterwards: one final summary came out in English (the session ho
 - **Profile settings by pattern** (`settings` in `profile.json`: name, site, language) replace fixed placeholders, so they can be read and changed after creation.
 - **No Cloudflare API token for projects:** previews come from GitHub check runs and deploys from Workers Builds. The token is only needed later, to deploy a person's tunnel relay (Phase 4).
 - **Illustrated guides** in `docs/guides/<lang>/` for steps only a person can do; screenshots are captured during the first run with a real person, since the screens need signed-in accounts.
+
+## 2026-12-08 — Media pipeline (work in progress)
+
+Status: the script and its wiring are merged and tested; no skill uses them yet. Built from the findings in `docs/research/media-and-sessions.md`.
+
+**Done**
+- **A script in each project, not in the plugin** (`scripts/media.mjs`, `npm run media`), so it runs the same in a cloud session and on the person's computer with only the project's own dependencies. `adopt` copies it into existing projects, adds the npm script and asks for `heic-decode`. Contract command: `commands.media`. Profile `static-astro` 0.5.0.
+- **`measure`:** counts files and bytes by kind, reports the largest, and classifies the job:
+  - `here`
+  - `here-slow`: over 2 GB, work in batches
+  - `computer`: over 10 GB or over 1 GB of video
+
+  Thresholds are first guesses, to tune with real material.
+- **`convert`:**
+  - HEIC goes through `heic-decode`, because prebuilt sharp cannot read iPhone HEVC photos (tested); other images go straight to sharp with `autoOrient`.
+  - Output is WebP with all metadata dropped, and the original dimensions unless `--max` is given.
+  - Names are stable: a slug plus a short hash of the source, or a numbered sequence (`--sequence foto` gives `foto-01.webp`) for projects like the yearbook.
+- **`verify`:** fails if any image in a folder still carries EXIF, XMP or IPTC.
+- **Source folder:** `sources/` by default, recorded as `sources` in `.merun/project.json`. A machine-specific absolute path goes in a git-ignored `.merun/local.json`. Both are added to `.gitignore`. Existing projects keep their own folder (the yearbook: `insumos/`).
+
+**Pending**
+- A person-facing `media` skill: where the material is (Drive, computer, phone), measure, decide where to work, choose, convert, verify, preview.
+- The page to choose photos from the phone (thumbnails behind the preview link, `selection.json`).
+- Videos (short clips compressed, long ones embedded) and small batches from the phone without a computer.
+- `doctor` installing what a computer needs, plus the `prepare-computer` guide, tested on Windows and macOS.

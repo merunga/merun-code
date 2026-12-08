@@ -37,6 +37,7 @@ export function describe(start) {
     github,
     productionUrl: config.productionUrl ?? null,
     content: config.content ?? profile.content,
+    sources: (() => { try { return JSON.parse(fs.readFileSync(path.join(root, ".merun", "local.json"), "utf8")).sources; } catch { return null; } })() ?? config.sources ?? profile.sources ?? null,
     tagPrefix: relative === "." ? "v" : `${relative}@v`,
     profile: profile.name,
     profileVersion: config.profileVersion,
