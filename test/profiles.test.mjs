@@ -24,7 +24,7 @@ test("init writes the managed merun files and the import", () => {
   const dir = path.join(tmp(), "site");
   const { version } = loadProfile("static-astro");
   init({ profile: "static-astro", dir, name: "site", workersSubdomain: "ana" });
-  assert.deepEqual(JSON.parse(read(dir, ".merun/project.json")), { profile: "static-astro", profileVersion: version, productionUrl: "https://site.ana.workers.dev/" });
+  assert.deepEqual(JSON.parse(read(dir, ".merun/project.json")), { profile: "static-astro", profileVersion: version, productionUrl: "https://site.ana.workers.dev/", sources: "sources/" });
   assert.match(read(dir, ".merun/profile.md"), new RegExp(`Managed by merun-code \\(static-astro@${version.replaceAll(".", "\\.")}\\)`));
   assert.deepEqual(JSON.parse(read(dir, ".merun/environment.json")).allowedHosts, ["*.ana.workers.dev"]);
   assert.equal(read(dir, "CLAUDE.md"), "@.merun/profile.md\n");

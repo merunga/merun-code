@@ -15,6 +15,14 @@ test("static-astro installs, builds and passes its checks at a repository root",
   run("npm", ["ci", "--no-audit", "--no-fund"], dir);
   run("npm", ["test"], dir);
   assert.ok(fs.existsSync(path.join(dir, "dist/about/index.html")));
+  fs.mkdirSync(path.join(dir, "sources/viaje"), { recursive: true });
+  run(process.execPath, ["-e", `require("sharp")({create:{width:40,height:20,channels:3,background:"#c33"}}).jpeg().withMetadata({orientation:6}).withExif({IFD3:{GPSLatitudeRef:"S",GPSLatitude:"34/1 36/1 0/1"}}).toFile("sources/viaje/rotada.jpg")`], dir);
+  const measured = JSON.parse(run("npm", ["run", "-s", "media", "--", "measure", "sources"], dir));
+  assert.equal(measured.where, "here");
+  const [converted] = JSON.parse(run("npm", ["run", "-s", "media", "--", "convert", "--from", "sources", "--to", "content/pages/fotos", "--sequence", "foto", "viaje/rotada.jpg"], dir));
+  assert.deepEqual([converted.output, converted.width, converted.height], ["content/pages/fotos/foto-01.webp", 20, 40]);
+  assert.deepEqual(JSON.parse(run("npm", ["run", "-s", "media", "--", "verify", "content/pages/fotos"], dir)).problems, []);
+  assert.match(fs.readFileSync(path.join(dir, ".gitignore"), "utf8"), /^sources\/$/m);
 });
 
 test("static-astro works in a monorepo subfolder and under a base path", () => {

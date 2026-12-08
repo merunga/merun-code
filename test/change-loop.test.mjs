@@ -135,7 +135,10 @@ test("adopt marks an existing Astro site without touching its rules or content",
   fs.mkdirSync(path.join(dir, ".claude"));
   fs.writeFileSync(path.join(dir, ".claude/settings.json"), JSON.stringify({ permissions: { allow: ["Bash(npm test)"] } }));
   const result = adopt({ profile: "static-astro", dir, site: "https://anuario.ana.workers.dev", lang: "es", content: ["proyectos/"], tunnelUrl: "https://relay.ana.workers.dev/" });
-  assert.deepEqual(result.needs, ["@fission-ai/openspec@1.7.0"]);
+  assert.deepEqual(result.needs, ["@fission-ai/openspec@1.7.0", "heic-decode@2.1.0"]);
+  assert.ok(fs.existsSync(path.join(dir, "scripts/media.mjs")));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).scripts.media, "node scripts/media.mjs");
+  assert.match(fs.readFileSync(path.join(dir, ".gitignore"), "utf8"), /^sources\/$/m);
   const config = JSON.parse(fs.readFileSync(path.join(dir, ".merun/project.json"), "utf8"));
   assert.deepEqual(config.content, ["proyectos/"]);
   assert.equal(config.productionUrl, "https://anuario.ana.workers.dev/");

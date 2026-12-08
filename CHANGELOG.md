@@ -6,6 +6,7 @@ All notable changes to merun-code are documented here. The format follows [Keep 
 
 ### Added
 
+- Work in progress, not used by any skill yet: media script in the `static-astro` profile (`npm run media -- measure|convert|verify`) that converts HEIC and JPEG photos to WebP with the right orientation and no personal metadata, and a source folder (`sources/` by default) that git ignores.
 - `start` covers starting from scratch with the Deploy to Cloudflare button (asking about existing GitHub and Cloudflare accounts), finishing a site created that way (`finish`), and reconnecting a project that moved to a new owner (`rehome`).
 - Illustrated guides (English and Spanish) for the steps only a person can do: accounts, Deploy button, Claude's GitHub access, adding the plugin, allowed domains, connecting an existing repository.
 
